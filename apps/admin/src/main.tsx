@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { StrictMode, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -18,7 +19,6 @@ import {
 import {
   FilmStrip,
   SquaresFour,
-  GearSix,
   ArrowUpRight,
   Sun,
   Moon,
@@ -35,12 +35,7 @@ import {
 } from "./service";
 import { StudioProvider, useStudio, useSnapshot, useCommand } from "./state";
 import { Dialog, ErrorBox, Loading } from "./ui";
-import {
-  VideosPage,
-  CategoriesPage,
-  SettingsPage,
-  PublishingPage,
-} from "./pages";
+import { VideosPage, CategoriesPage } from "./pages";
 import { VideoEditorPage } from "./video-editor";
 import "./styles.css";
 const queryClient = new QueryClient({
@@ -78,13 +73,14 @@ function Access() {
           <span className="wordmark">
             Vlad Vira<span>STUDIO / ADMIN</span>
           </span>
-          <button
-            className="icon-button"
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={toggleTheme}
             aria-label="Schimbă tema"
           >
             {theme === "dark" ? <Sun size={22} /> : <Moon size={22} />}
-          </button>
+          </Button>
         </div>
         <div className="login-copy">
           <p className="eyebrow">Spațiul din spatele filmelor</p>
@@ -103,19 +99,18 @@ function Access() {
                   )
                 }
               />
-              <button
-                className="button secondary"
+              <Button
+                variant="outline"
                 onClick={() => {
                   signOut();
                   client.clear();
                 }}
               >
                 Schimbă contul
-              </button>
+              </Button>
             </>
           ) : (
-            <button
-              className="button primary"
+            <Button
               onClick={() => {
                 signIn();
                 if (isDemo)
@@ -124,7 +119,7 @@ function Access() {
             >
               {isDemo ? "Deschide demo-ul local" : "Continuă cu Microsoft"}
               <ArrowUpRight size={20} />
-            </button>
+            </Button>
           )}
           {isDemo && (
             <p className="caption">
@@ -151,7 +146,7 @@ function Shell() {
     () => contentService.publish(),
     isDemo
       ? "Simularea publicării a început. Nu se face deploy."
-      : "Publicarea a început. Poți urmări starea în pagina Publicare.",
+      : "Publicarea a început.",
   );
   const busy = snapshot.data?.publication?.status === "building";
   return (
@@ -172,14 +167,6 @@ function Shell() {
             <SquaresFour size={21} weight="light" />
             Categorii
           </Link>
-          <Link to="/publishing">
-            <ArrowUpRight size={21} weight="light" />
-            Publicare
-          </Link>
-          <Link to="/settings">
-            <GearSix size={21} weight="light" />
-            Setări
-          </Link>
         </nav>
         <div className="sidebar-foot">
           <span className="caption">
@@ -194,8 +181,9 @@ function Shell() {
             Spațiul de lucru <span className="muted">/ Portofoliu</span>
           </span>
           <div className="topbar-actions">
-            <button
-              className="icon-button"
+            <Button
+              variant="ghost"
+              size="icon"
               aria-label={
                 theme === "light"
                   ? "Activează tema întunecată"
@@ -204,9 +192,10 @@ function Shell() {
               onClick={toggleTheme}
             >
               {theme === "dark" ? <Sun size={21} /> : <Moon size={21} />}
-            </button>
-            <button
-              className="icon-button"
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
               aria-label="Deconectare"
               onClick={() => {
                 signOut();
@@ -214,9 +203,8 @@ function Shell() {
               }}
             >
               <SignOut size={21} />
-            </button>
-            <button
-              className="button primary"
+            </Button>
+            <Button
               disabled={!snapshot.data || busy}
               onClick={() => {
                 publish.reset();
@@ -229,7 +217,7 @@ function Shell() {
                   ? "Simulează publicarea"
                   : "Publică site-ul"}
               <ArrowUpRight size={18} />
-            </button>
+            </Button>
           </div>
         </header>
         {isDemo && (
@@ -271,15 +259,14 @@ function Shell() {
           </p>
           {publish.error && <ErrorBox error={publish.error} />}
           <div className="actions">
-            <button
-              className="button secondary"
+            <Button
+              variant="outline"
               disabled={publish.isPending}
               onClick={() => setPublishing(false)}
             >
               Renunță
-            </button>
-            <button
-              className="button primary"
+            </Button>
+            <Button
               disabled={publish.isPending}
               onClick={() =>
                 publish.mutate(undefined, {
@@ -292,7 +279,7 @@ function Shell() {
                 : isDemo
                   ? "Pornește simularea"
                   : "Publică acum"}
-            </button>
+            </Button>
           </div>
         </Dialog>
       )}
@@ -304,10 +291,12 @@ const rootRoute = createRootRoute({
   notFoundComponent: () => (
     <div className="empty">
       <h1>Pagina nu există.</h1>
-      <Link to="/videos" className="button secondary">
-        <ArrowLeft size={18} />
-        Înapoi la bibliotecă
-      </Link>
+      <Button asChild variant="outline">
+        <Link to="/videos">
+          <ArrowLeft size={18} />
+          Înapoi la bibliotecă
+        </Link>
+      </Button>
     </div>
   ),
   errorComponent: ({ error, reset }) => (
@@ -341,16 +330,6 @@ const categoriesRoute = createRoute({
   path: "/categories",
   component: CategoriesPage,
 });
-const settingsRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: "/settings",
-  component: SettingsPage,
-});
-const publishingRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: "/publishing",
-  component: PublishingPage,
-});
 const router = createRouter({
   routeTree: rootRoute.addChildren([
     indexRoute,
@@ -358,8 +337,6 @@ const router = createRouter({
     newVideoRoute,
     editVideoRoute,
     categoriesRoute,
-    settingsRoute,
-    publishingRoute,
   ]),
   defaultPreload: "intent",
 });
