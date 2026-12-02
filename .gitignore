@@ -8,3 +8,4 @@ coverage/
 .DS_Store
 *.local
 *.log
+.impeccable/

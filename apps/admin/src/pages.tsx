@@ -1,3 +1,6 @@
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { SelectField } from "@/components/select-field";
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import {
@@ -8,20 +11,11 @@ import {
   ArrowUpRight,
   Trash,
   FilmStrip,
-  CheckCircle,
-  WarningCircle,
-  UploadSimple,
 } from "@phosphor-icons/react";
-import { categorySchema, settingsSchema, type Category } from "@vv/contracts";
+import { categorySchema, type Category } from "@vv/contracts";
 import { contentService, isDemo } from "./service";
 import { seedExamples } from "./service-demo";
-import {
-  useCommand,
-  useSnapshot,
-  useStudio,
-  dateLabel,
-  errorMessage,
-} from "./state";
+import { useCommand, useSnapshot, useStudio, errorMessage } from "./state";
 import { Dialog, Empty, ErrorBox } from "./ui";
 import { useQueryClient } from "@tanstack/react-query";
 export function VideosPage() {
@@ -56,8 +50,12 @@ export function VideosPage() {
     !!query || category !== "all" || format !== "all" || status !== "all";
   const move = (id: string, delta: number) => {
     const ids = all.map((v) => v.id),
-      i = ids.indexOf(id);
-    [ids[i], ids[i + delta]] = [ids[i + delta], ids[i]];
+      i = ids.indexOf(id),
+      target = ids[i + delta],
+      current = ids[i];
+    if (target === undefined || current === undefined) return;
+    ids[i] = target;
+    ids[i + delta] = current;
     reorder.mutate(ids);
   };
   return (
@@ -72,15 +70,17 @@ export function VideosPage() {
             pentru site
           </p>
         </div>
-        <Link to="/videos/new" className="button primary">
-          <Plus size={19} />
-          Adaugă video
-        </Link>
+        <Button asChild>
+          <Link to="/videos/new">
+            <Plus size={19} />
+            Adaugă video
+          </Link>
+        </Button>
       </div>
       <div className="filters">
         <label className="search">
           <MagnifyingGlass size={20} />
-          <input
+          <Input
             type="search"
             aria-label="Caută un video"
             placeholder="Caută după titlu…"
@@ -88,36 +88,35 @@ export function VideosPage() {
             onChange={(e) => setQuery(e.target.value)}
           />
         </label>
-        <select
-          aria-label="Categorie"
+        <SelectField
+          label="Categorie"
           value={category}
-          onChange={(e) => setCategory(e.target.value)}
-        >
-          <option value="all">Toate categoriile</option>
-          {data.categories.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.name.ro}
-            </option>
-          ))}
-        </select>
-        <select
-          aria-label="Format"
+          onValueChange={setCategory}
+          options={[
+            { value: "all", label: "Toate categoriile" },
+            ...data.categories.map((c) => ({ value: c.id, label: c.name.ro })),
+          ]}
+        />
+        <SelectField
+          label="Format"
           value={format}
-          onChange={(e) => setFormat(e.target.value)}
-        >
-          <option value="all">Toate formatele</option>
-          <option value="portrait">Vertical · 9:16</option>
-          <option value="landscape">Orizontal · 16:9</option>
-        </select>
-        <select
-          aria-label="Stare"
+          onValueChange={setFormat}
+          options={[
+            { value: "all", label: "Toate formatele" },
+            { value: "portrait", label: "Vertical · 9:16" },
+            { value: "landscape", label: "Orizontal · 16:9" },
+          ]}
+        />
+        <SelectField
+          label="Stare"
           value={status}
-          onChange={(e) => setStatus(e.target.value)}
-        >
-          <option value="all">Toate stările</option>
-          <option value="ready">În selecție</option>
-          <option value="draft">Ciornă</option>
-        </select>
+          onValueChange={setStatus}
+          options={[
+            { value: "all", label: "Toate stările" },
+            { value: "ready", label: "În selecție" },
+            { value: "draft", label: "Ciornă" },
+          ]}
+        />
       </div>
       <p className="result" role="status">
         {rows.length} rezultate
@@ -186,9 +185,10 @@ export function VideosPage() {
                         >
                           Editează
                         </Link>
-                        <button
+                        <Button
                           type="button"
-                          className="icon-button"
+                          variant="ghost"
+                          size="icon"
                           disabled={
                             filtered || index === 0 || reorder.isPending
                           }
@@ -196,10 +196,11 @@ export function VideosPage() {
                           onClick={() => move(video.id, -1)}
                         >
                           <ArrowUp size={17} />
-                        </button>
-                        <button
+                        </Button>
+                        <Button
                           type="button"
-                          className="icon-button"
+                          variant="ghost"
+                          size="icon"
                           disabled={
                             filtered ||
                             index === all.length - 1 ||
@@ -209,15 +210,16 @@ export function VideosPage() {
                           onClick={() => move(video.id, 1)}
                         >
                           <ArrowDown size={17} />
-                        </button>
-                        <button
+                        </Button>
+                        <Button
                           type="button"
-                          className="icon-button"
+                          variant="ghost"
+                          size="icon"
                           aria-label={`Șterge ${video.title.ro}`}
                           onClick={() => setDeleting(video.id)}
                         >
                           <Trash size={18} />
-                        </button>
+                        </Button>
                       </div>
                     </td>
                   </tr>
@@ -233,8 +235,8 @@ export function VideosPage() {
           }
         >
           {filtered ? (
-            <button
-              className="button secondary"
+            <Button
+              variant="outline"
               onClick={() => {
                 setQuery("");
                 setCategory("all");
@@ -243,20 +245,22 @@ export function VideosPage() {
               }}
             >
               Resetează filtrele
-            </button>
+            </Button>
           ) : (
             <>
               <p className="muted">
                 Adaugă un fișier video sau un link YouTube, în format orizontal
                 sau vertical.
               </p>
-              <Link className="button primary" to="/videos/new">
-                Adaugă primul video
-                <ArrowUpRight size={19} />
-              </Link>
+              <Button asChild>
+                <Link to="/videos/new">
+                  Adaugă primul video
+                  <ArrowUpRight size={19} />
+                </Link>
+              </Button>
               {isDemo && (
-                <button
-                  className="text-button"
+                <Button
+                  variant="link"
                   onClick={() => {
                     try {
                       seedExamples();
@@ -268,7 +272,7 @@ export function VideosPage() {
                   }}
                 >
                   Încarcă exemple demonstrative
-                </button>
+                </Button>
               )}
             </>
           )}
@@ -289,21 +293,17 @@ export function VideosPage() {
           </p>
           {remove.error && <ErrorBox error={remove.error} />}
           <div className="actions">
-            <button
-              className="button secondary"
-              onClick={() => setDeleting(null)}
-            >
+            <Button variant="outline" onClick={() => setDeleting(null)}>
               Renunță
-            </button>
-            <button
-              className="button primary"
+            </Button>
+            <Button
               disabled={remove.isPending}
               onClick={() =>
                 remove.mutate(deleting, { onSuccess: () => setDeleting(null) })
               }
             >
               {remove.isPending ? "Se elimină…" : "Elimină video"}
-            </button>
+            </Button>
           </div>
         </Dialog>
       )}
@@ -334,8 +334,7 @@ function CategoryEditor({ initial }: { initial: Category[] }) {
           <h1>Categorii</h1>
           <p className="muted">Nume în ambele limbi și ordine de afișare.</p>
         </div>
-        <button
-          className="button primary"
+        <Button
           onClick={() =>
             setRows([
               ...rows,
@@ -349,7 +348,7 @@ function CategoryEditor({ initial }: { initial: Category[] }) {
         >
           <Plus size={19} />
           Adaugă categorie
-        </button>
+        </Button>
       </div>
       <form
         onSubmit={(e) => {
@@ -376,7 +375,7 @@ function CategoryEditor({ initial }: { initial: Category[] }) {
               {(["ro", "en"] as const).map((lang) => (
                 <label key={lang}>
                   {lang === "ro" ? "Română" : "English"}
-                  <input
+                  <Input
                     required
                     value={row.name[lang]}
                     onChange={(e) =>
@@ -396,18 +395,20 @@ function CategoryEditor({ initial }: { initial: Category[] }) {
               ))}
               <div className="row-actions">
                 {[-1, 1].map((delta) => (
-                  <button
+                  <Button
                     key={delta}
                     type="button"
-                    className="icon-button"
+                    variant="ghost"
+                    size="icon"
                     disabled={index + delta < 0 || index + delta >= rows.length}
                     aria-label={`${delta < 0 ? "Mută sus" : "Mută jos"} ${row.name.ro}`}
                     onClick={() => {
-                      const copy = [...rows];
-                      [copy[index], copy[index + delta]] = [
-                        copy[index + delta],
-                        copy[index],
-                      ];
+                      const copy = [...rows],
+                        target = copy[index + delta],
+                        current = copy[index];
+                      if (!target || !current) return;
+                      copy[index] = target;
+                      copy[index + delta] = current;
                       setRows(copy);
                     }}
                   >
@@ -416,7 +417,7 @@ function CategoryEditor({ initial }: { initial: Category[] }) {
                     ) : (
                       <ArrowDown size={18} />
                     )}
-                  </button>
+                  </Button>
                 ))}
               </div>
             </div>
@@ -424,157 +425,10 @@ function CategoryEditor({ initial }: { initial: Category[] }) {
         </div>
         {error && <ErrorBox error={new Error(error)} />}{" "}
         {save.error && <ErrorBox error={save.error} />}
-        <button
-          className="button primary"
-          type="submit"
-          disabled={save.isPending}
-        >
+        <Button type="submit" disabled={save.isPending}>
           {save.isPending ? "Se salvează…" : "Salvează categoriile"}
-        </button>
+        </Button>
       </form>
-    </>
-  );
-}
-export function SettingsPage() {
-  const { data } = useSnapshot();
-  const save = useCommand(
-    contentService.saveSettings,
-    "Setările au fost salvate. Publică pentru a actualiza site-ul.",
-  );
-  const [error, setError] = useState("");
-  if (!data) return null;
-  return (
-    <>
-      <div className="page-heading">
-        <div>
-          <p className="eyebrow">Identitate și contact</p>
-          <h1>Setări</h1>
-          <p className="muted">Informațiile afișate pe site-ul public.</p>
-        </div>
-      </div>
-      <form
-        className="settings-form"
-        key={JSON.stringify(data.settings)}
-        onSubmit={(e) => {
-          e.preventDefault();
-          const form = new FormData(e.currentTarget),
-            parsed = settingsSchema.safeParse(Object.fromEntries(form));
-          if (!parsed.success) {
-            setError("Verifică numele, adresa de email și linkul Instagram.");
-            return;
-          }
-          setError("");
-          save.mutate(parsed.data);
-        }}
-      >
-        <label>
-          Nume afișat
-          <input
-            required
-            name="displayName"
-            defaultValue={data.settings.displayName}
-          />
-        </label>
-        <label>
-          Email
-          <input type="email" name="email" defaultValue={data.settings.email} />
-        </label>
-        <label>
-          Telefon
-          <input type="tel" name="phone" defaultValue={data.settings.phone} />
-        </label>
-        <label>
-          Instagram
-          <input
-            type="url"
-            name="instagramUrl"
-            defaultValue={data.settings.instagramUrl}
-            placeholder="https://instagram.com/…"
-          />
-        </label>
-        {error && <ErrorBox error={new Error(error)} />}{" "}
-        {save.error && <ErrorBox error={save.error} />}
-        <button className="button primary" disabled={save.isPending}>
-          {save.isPending ? "Se salvează…" : "Salvează setările"}
-        </button>
-      </form>
-    </>
-  );
-}
-export function PublishingPage() {
-  const { data } = useSnapshot();
-  if (!data) return null;
-  const publication = data.publication;
-  return (
-    <>
-      <div className="page-heading">
-        <div>
-          <p className="eyebrow">De la idee la site</p>
-          <h1>Publicare</h1>
-          <p className="muted">
-            Salvarea conținutului și publicarea sunt operații separate.
-          </p>
-        </div>
-      </div>
-      <div className="publishing-summary">
-        <h2>
-          {data.videos.filter((v) => v.includeInSite).length} filme în selecție
-        </h2>
-        <p className="muted">
-          La publicare, Content Service pregătește un snapshot și declanșează
-          build-ul Astro. Site-ul anterior rămâne disponibil până când noua
-          versiune este gata.
-        </p>
-      </div>
-      {publication ? (
-        <section className="publication-state" role="status">
-          {publication.status === "building" ? (
-            <UploadSimple size={30} weight="light" />
-          ) : publication.status === "published" ? (
-            <CheckCircle size={30} weight="light" />
-          ) : (
-            <WarningCircle size={30} weight="light" />
-          )}
-          <h2>
-            {publication.status === "building"
-              ? isDemo
-                ? "Simulare în curs…"
-                : "Publicare în curs…"
-              : publication.status === "published"
-                ? isDemo
-                  ? "Simulare încheiată."
-                  : "Versiunea a fost publicată."
-                : "Publicarea a eșuat."}
-          </h2>
-          <p>{publication.message}</p>
-          <dl>
-            <div>
-              <dt>Versiune</dt>
-              <dd>{publication.revision}</dd>
-            </div>
-            <div>
-              <dt>Filme</dt>
-              <dd>{publication.count}</dd>
-            </div>
-            <div>
-              <dt>Început</dt>
-              <dd>{dateLabel(publication.startedAt)}</dd>
-            </div>
-            {publication.finishedAt && (
-              <div>
-                <dt>Finalizat</dt>
-                <dd>{dateLabel(publication.finishedAt)}</dd>
-              </div>
-            )}
-          </dl>
-        </section>
-      ) : (
-        <Empty title="Încă nicio publicare.">
-          <p className="muted">
-            Pregătește selecția, apoi folosește butonul de publicare din header.
-          </p>
-        </Empty>
-      )}
     </>
   );
 }

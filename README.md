@@ -14,7 +14,9 @@ npm run dev
 Adminul rulează la **http://127.0.0.1:4174**. În dezvoltare pornește implicit în modul demo. Apasă „Deschide demo-ul local”; nu ai nevoie de un cont Azure. Poți crea propriile proiecte sau încărca explicit trei exemple demonstrative. Imaginile și proiectele de exemplu nu reprezintă lucrările lui Vlad Vira.
 
 ```sh
-npm run check  # TypeScript + teste + build de producție
+npm run check  # ESLint + Prettier + TypeScript + teste + build de producție
+npm run lint
+# Regulile proiectului: AGENTS.md (detalii în docs/)
 npm run build
 ```
 

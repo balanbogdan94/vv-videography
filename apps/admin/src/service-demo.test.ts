@@ -34,12 +34,12 @@ describe("Persistență demo", () => {
       .reverse();
     await demoService.reorderVideos(ids);
     expect(readDemoSnapshot().videos.map((v) => v.id)).toEqual(ids);
-    await demoService.deleteVideo(ids[0]);
+    await demoService.deleteVideo(ids[0]!);
     expect(readDemoSnapshot().videos.map((v) => v.order)).toEqual([0]);
   });
   it("respinge o ordine incompletă sau cu ID-uri duplicate", async () => {
     await demoService.saveVideo(input);
-    const id = readDemoSnapshot().videos[0].id;
+    const id = readDemoSnapshot().videos[0]!.id;
     await expect(demoService.reorderVideos([])).rejects.toThrow();
     await expect(demoService.reorderVideos([id, id])).rejects.toThrow();
   });

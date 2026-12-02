@@ -1,3 +1,7 @@
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { SelectField } from "@/components/select-field";
 import { useEffect, useRef, useState, type DragEvent } from "react";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import {
@@ -161,7 +165,7 @@ function VideoEditor({
                 </h2>
                 <label>
                   Titlu
-                  <input
+                  <Input
                     required
                     maxLength={200}
                     value={title[lang]}
@@ -177,7 +181,7 @@ function VideoEditor({
                 </label>
                 <label>
                   Descriere
-                  <textarea
+                  <Textarea
                     rows={5}
                     maxLength={6000}
                     value={description[lang]}
@@ -202,33 +206,30 @@ function VideoEditor({
           <div className="form-grid">
             <label>
               Categorie
-              <select
+              <SelectField
                 required
                 value={categoryId}
-                onChange={(e) => setCategoryId(e.target.value)}
-              >
-                <option value="" disabled>
-                  Alege o categorie
-                </option>
-                {categories.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name.ro}
-                  </option>
-                ))}
-              </select>
+                onValueChange={setCategoryId}
+                placeholder="Alege o categorie"
+                options={categories.map((c) => ({
+                  value: c.id,
+                  label: c.name.ro,
+                }))}
+              />
             </label>
             <label>
               Format
-              <select
+              <SelectField
                 value={format}
-                onChange={(e) => {
-                  setFormat(e.target.value as typeof format);
+                onValueChange={(value) => {
+                  setFormat(value as typeof format);
                   setPoster(undefined);
                 }}
-              >
-                <option value="portrait">Vertical · 9:16</option>
-                <option value="landscape">Orizontal · 16:9</option>
-              </select>
+                options={[
+                  { value: "portrait", label: "Vertical · 9:16" },
+                  { value: "landscape", label: "Orizontal · 16:9" },
+                ]}
+              />
             </label>
           </div>
           {!categories.length && (
@@ -327,7 +328,7 @@ function VideoEditor({
           ) : (
             <label>
               Link YouTube
-              <input
+              <Input
                 type="url"
                 required
                 value={youtubeUrl}
@@ -392,21 +393,17 @@ function VideoEditor({
               : "Salvarea nu declanșează publicarea."}
           </span>
           <div className="actions">
-            <Link className="button secondary" to="/videos">
-              Renunță
-            </Link>
-            <button
-              type="submit"
-              className="button primary"
-              disabled={save.isPending || busy}
-            >
+            <Button asChild variant="outline">
+              <Link to="/videos">Renunță</Link>
+            </Button>
+            <Button type="submit" disabled={save.isPending || busy}>
               {save.isPending
                 ? "Se salvează…"
                 : busy
                   ? "Upload în curs…"
                   : "Salvează video"}
               <ArrowUpRight size={18} />
-            </button>
+            </Button>
           </div>
         </div>
       </form>
@@ -528,14 +525,14 @@ function UploadField({
             ? "MP4 / WebM · maximum 500 MB"
             : "JPG / PNG / WebP · maximum 10 MB"}
         </span>
-        <button
+        <Button
           type="button"
-          className="text-button"
+          variant="link"
           disabled={busy}
           onClick={() => input.current?.click()}
         >
           Alege un fișier
-        </button>
+        </Button>
         <input
           ref={input}
           type="file"
@@ -563,27 +560,28 @@ function UploadField({
           <span className="caption">
             {progress === null ? "Se încarcă…" : `${progress}%`}
           </span>
-          <button
-            className="icon-button"
+          <Button
+            variant="ghost"
+            size="icon"
             type="button"
             aria-label="Oprește uploadul"
             onClick={() => abort.current?.abort()}
           >
             <X size={18} />
-          </button>
+          </Button>
         </div>
       )}
       {error && (
         <>
           <ErrorBox error={new Error(error)} />
           {file && (
-            <button
+            <Button
               type="button"
-              className="text-button"
+              variant="link"
               onClick={() => void upload(file)}
             >
               Reîncearcă uploadul
-            </button>
+            </Button>
           )}
         </>
       )}
