@@ -38,6 +38,9 @@ export function readDemoSnapshot(
 function persist(snapshot: Snapshot): void {
   localStorage.setItem(key, JSON.stringify(snapshot));
 }
+function persistContent(snapshot: Snapshot): void {
+  persist({ ...snapshot, contentUpdatedAt: new Date().toISOString() });
+}
 export function validateCategoryReferences(snapshot: Snapshot): void {
   if (
     snapshot.videos.some(
@@ -175,14 +178,14 @@ export const demoService: ContentService = {
     snapshot.videos = existing
       ? snapshot.videos.map((v) => (v.id === id ? video : v))
       : [...snapshot.videos, video];
-    persist(snapshot);
+    persistContent(snapshot);
   },
   async deleteVideo(id) {
     const snapshot = readDemoSnapshot();
     snapshot.videos = snapshot.videos
       .filter((v) => v.id !== id)
       .map((v, order) => ({ ...v, order }));
-    persist(snapshot);
+    persistContent(snapshot);
   },
   async reorderVideos(ids) {
     const snapshot = readDemoSnapshot();
@@ -198,7 +201,7 @@ export const demoService: ContentService = {
       ...snapshot.videos.find((v) => v.id === id)!,
       order,
     }));
-    persist(snapshot);
+    persistContent(snapshot);
   },
   async saveCategories(categories) {
     const snapshot = readDemoSnapshot();
@@ -206,12 +209,12 @@ export const demoService: ContentService = {
       categorySchema.parse({ ...c, order }),
     );
     validateCategoryReferences(snapshot);
-    persist(snapshot);
+    persistContent(snapshot);
   },
   async saveSettings(settings) {
     const snapshot = readDemoSnapshot();
     snapshot.settings = settingsSchema.parse(settings);
-    persist(snapshot);
+    persistContent(snapshot);
   },
   async publish() {
     const snapshot = readDemoSnapshot();
@@ -278,5 +281,5 @@ export function seedExamples(): void {
     updatedAt: new Date().toISOString(),
     thumbnailUrl: `/demo/${item.image}.webp`,
   }));
-  persist(snapshot);
+  persistContent(snapshot);
 }

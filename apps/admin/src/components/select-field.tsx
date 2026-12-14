@@ -23,7 +23,10 @@ export function SelectField({
 }) {
   return (
     <Select value={value} onValueChange={onValueChange} required={required}>
-      <SelectTrigger aria-label={label} className="w-full">
+      <SelectTrigger
+        aria-label={label}
+        className="w-full data-[size=default]:h-11"
+      >
         <SelectValue placeholder={placeholder} />
       </SelectTrigger>
       <SelectContent>

@@ -1,5 +1,12 @@
 import { Button } from "@/components/ui/button";
-import { StrictMode, useState } from "react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { StrictMode, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
   QueryClient,
@@ -20,6 +27,7 @@ import {
   FilmStrip,
   SquaresFour,
   ArrowUpRight,
+  DotsThreeVertical,
   Sun,
   Moon,
   SignOut,
@@ -34,6 +42,8 @@ import {
   signOut,
 } from "./service";
 import { StudioProvider, useStudio, useSnapshot, useCommand } from "./state";
+import { PublishButton } from "./publish-button";
+import { roCount } from "./plural";
 import { Dialog, ErrorBox, Loading } from "./ui";
 import { VideosPage, CategoriesPage } from "./pages";
 import { VideoEditorPage } from "./video-editor";
@@ -140,7 +150,7 @@ function Access() {
 function Shell() {
   const snapshot = useSnapshot(),
     client = useQueryClient(),
-    { theme, toggleTheme } = useStudio(),
+    { theme, toggleTheme, notify } = useStudio(),
     [publishing, setPublishing] = useState(false);
   const publish = useCommand(
     () => contentService.publish(),
@@ -148,7 +158,21 @@ function Shell() {
       ? "Simularea publicării a început. Nu se face deploy."
       : "Publicarea a început.",
   );
-  const busy = snapshot.data?.publication?.status === "building";
+  const publicationStatus = snapshot.data?.publication?.status;
+  const previousStatus = useRef(publicationStatus);
+  useEffect(() => {
+    const was = previousStatus.current;
+    previousStatus.current = publicationStatus;
+    if (was !== "building" || publicationStatus === "building") return;
+    notify(
+      publicationStatus === "failed"
+        ? "Publicarea a eșuat. Încearcă din nou."
+        : (snapshot.data?.publication?.message ?? "Site-ul a fost publicat."),
+    );
+  }, [publicationStatus, snapshot.data?.publication?.message, notify]);
+  const selected =
+    snapshot.data?.videos.filter((v) => v.includeInSite).length ?? 0;
+  const publishLabel = isDemo ? "Simulează publicarea" : "Publică site-ul";
   return (
     <div className="studio-shell">
       <a className="skip-link" href="#content">
@@ -177,55 +201,43 @@ function Shell() {
       </aside>
       <div className="workspace">
         <header className="topbar">
-          <span className="workspace-label">
-            Spațiul de lucru <span className="muted">/ Portofoliu</span>
-          </span>
           <div className="topbar-actions">
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label={
-                theme === "light"
-                  ? "Activează tema întunecată"
-                  : "Activează tema luminoasă"
-              }
-              onClick={toggleTheme}
-            >
-              {theme === "dark" ? <Sun size={21} /> : <Moon size={21} />}
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label="Deconectare"
-              onClick={() => {
-                signOut();
-                client.clear();
-              }}
-            >
-              <SignOut size={21} />
-            </Button>
-            <Button
-              disabled={!snapshot.data || busy}
+            <PublishButton
+              snapshot={snapshot.data}
+              label={publishLabel}
               onClick={() => {
                 publish.reset();
                 setPublishing(true);
               }}
-            >
-              {busy
-                ? "În curs…"
-                : isDemo
-                  ? "Simulează publicarea"
-                  : "Publică site-ul"}
-              <ArrowUpRight size={18} />
-            </Button>
+            />
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="icon" aria-label="Meniu">
+                  <DotsThreeVertical size={22} weight="bold" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem onSelect={toggleTheme}>
+                  {theme === "dark" ? <Sun size={20} /> : <Moon size={20} />}
+                  {theme === "dark" ? "Temă luminoasă" : "Temă întunecată"}
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  onSelect={() => {
+                    signOut();
+                    client.removeQueries({ queryKey: ["snapshot"] });
+                    void client.invalidateQueries({
+                      queryKey: ["principal"],
+                    });
+                  }}
+                >
+                  <SignOut size={20} />
+                  Deconectare
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         </header>
-        {isDemo && (
-          <div className="demo-banner">
-            <span className="demo-dot" />
-            Demo local. Datele rămân în browser; publicarea este simulată.
-          </div>
-        )}
         <main id="content" tabIndex={-1}>
           {snapshot.isPending ? (
             <Loading />
@@ -251,8 +263,9 @@ function Shell() {
           }}
         >
           <p>
-            {snapshot.data?.videos.filter((v) => v.includeInSite).length} filme
-            sunt incluse în selecție.{" "}
+            {selected === 0
+              ? "Nu ai niciun film în selecție, deci site-ul ar rămâne fără filme."
+              : `${roCount(selected, "film", "filme")} ${selected === 1 ? "este inclus" : "sunt incluse"} în selecție.`}{" "}
             {isDemo
               ? "Această acțiune verifică fluxul local și nu publică un site."
               : "Noul conținut devine vizibil după build și deploy, de regulă în 1–3 minute."}
@@ -276,9 +289,13 @@ function Shell() {
             >
               {publish.isPending
                 ? "Se pornește…"
-                : isDemo
-                  ? "Pornește simularea"
-                  : "Publică acum"}
+                : selected === 0
+                  ? isDemo
+                    ? "Simulează fără filme"
+                    : "Publică fără filme"
+                  : isDemo
+                    ? "Pornește simularea"
+                    : "Publică acum"}
             </Button>
           </div>
         </Dialog>

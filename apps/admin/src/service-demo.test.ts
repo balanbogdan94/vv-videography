@@ -60,4 +60,12 @@ describe("Persistență demo", () => {
     expect(job.status).toBe("building");
     expect((await demoService.publish()).id).toBe(job.id);
   });
+  it("prima ciornă rămâne în bibliotecă fără să pornească publicarea", async () => {
+    await demoService.saveVideo({ ...input, includeInSite: false });
+    const snapshot = readDemoSnapshot();
+    expect(snapshot.videos).toMatchObject([
+      { title: input.title, includeInSite: false },
+    ]);
+    expect(snapshot.publication).toBeFalsy();
+  });
 });

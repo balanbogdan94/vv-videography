@@ -68,6 +68,7 @@ export const snapshotSchema = z.object({
   categories: z.array(categorySchema),
   settings: settingsSchema,
   publication: publicationSchema.nullable(),
+  contentUpdatedAt: z.string().optional(),
 });
 export const assetSchema = z.object({
   id: z.string(),

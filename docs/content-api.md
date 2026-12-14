@@ -19,7 +19,7 @@ Toate operațiile necesită un principal SWA verificat și rolul `admin`. API-ul
 
 Definește `/videos/order` înaintea rutei parametrice `/videos/:id`. Conținutul fiecărei limbi se transmite în `{ ro, en }`; câmpul `source` este fie `{ type: "file", assetId }`, fie `{ type: "youtube", youtubeId }`.
 
-`Snapshot` conține `videos`, `categories`, `settings`, `publication` (ultima publicare sau null). Video-ul de răspuns adaugă `id`, `order`, `updatedAt` și opțional `thumbnailUrl`/`fileUrl`. Pentru fișierele proprii se cere `thumbnailAssetId`. Ordinea se păstrează explicit, iar ID-urile sunt stabile.
+`Snapshot` conține `videos`, `categories`, `settings`, `publication` (ultima publicare sau null) și opțional `contentUpdatedAt` (momentul ultimei modificări de conținut, folosit de admin pentru a arăta modificările nepublicate). Video-ul de răspuns adaugă `id`, `order`, `updatedAt` și opțional `thumbnailUrl`/`fileUrl`. Pentru fișierele proprii se cere `thumbnailAssetId`. Ordinea se păstrează explicit, iar ID-urile sunt stabile.
 
 ## Upload în Blob
 
