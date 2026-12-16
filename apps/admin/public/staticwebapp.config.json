@@ -7,7 +7,7 @@
   ],
   "navigationFallback": {
     "rewrite": "/index.html",
-    "exclude": ["/api/*", "/.auth/*", "/assets/*", "/demo/*"]
+    "exclude": ["/api/*", "/.auth/*", "/assets/*"]
   },
   "globalHeaders": {
     "X-Content-Type-Options": "nosniff",

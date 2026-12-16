@@ -11,7 +11,7 @@
     "node": ">=24 <25"
   },
   "scripts": {
-    "dev": "npm run dev -w @vv/admin",
+    "dev": "npm exec --yes --ignore-scripts --package=@azure/static-web-apps-cli@2.1.0 -- swa start http://127.0.0.1:4174 --host 127.0.0.1 --swa-config-location apps/admin/public --run \"npm run dev -w @vv/admin\"",
     "build": "npm run build -w @vv/admin",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",

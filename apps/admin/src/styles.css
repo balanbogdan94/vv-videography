@@ -239,19 +239,29 @@ body {
   white-space: nowrap;
 }
 .studio-shell {
-  display: flex;
+  display: grid;
+  grid-template-rows: auto 1fr;
   min-height: 100dvh;
 }
-.sidebar {
-  width: 232px;
-  flex-shrink: 0;
-  position: fixed;
-  inset: 0 auto 0 0;
-  background: var(--sidebar);
-  border-right: 1px solid var(--soft-border);
-  padding: 36px 25px 28px;
-  display: flex;
-  flex-direction: column;
+.studio-bar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  column-gap: 24px;
+  padding-inline: clamp(20px, 5vw, 80px);
+  background: var(--background);
+  border-bottom: 1px solid var(--soft-border);
+}
+.studio-bar .wordmark {
+  justify-self: start;
+  font-size: 22px;
+  padding-block: 14px;
+}
+.studio-bar .wordmark span {
+  margin-top: 4px;
 }
 .wordmark {
   font-weight: 600;
@@ -268,66 +278,66 @@ body {
   color: var(--muted-foreground);
   margin-top: 11px;
 }
-.sidebar nav {
+.studio-bar nav {
   display: flex;
-  flex-direction: column;
-  margin-top: 69px;
-  gap: 6px;
+  align-self: stretch;
+  gap: clamp(12px, 3vw, 36px);
 }
-.sidebar nav a {
+.studio-bar nav a {
   display: flex;
   align-items: center;
-  gap: 13px;
-  min-height: 48px;
-  padding: 11px 14px;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 4px 6px;
+  border-bottom: 2px solid transparent;
   color: var(--muted-foreground);
   font-size: 14px;
-  transition:
-    background 180ms,
-    color 180ms;
+  transition: color 180ms;
 }
-.sidebar nav a[data-status="active"] {
-  background: var(--accent);
+.studio-bar nav a[data-status="active"] {
+  border-color: var(--foreground);
   color: var(--foreground);
 }
-.sidebar nav a:hover {
+.studio-bar nav a:hover {
   color: var(--foreground);
-}
-.sidebar-foot {
-  margin-top: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding-left: 14px;
 }
 .workspace {
-  margin-left: 232px;
-  width: calc(100% - 232px);
+  display: grid;
   min-width: 0;
-  display: flex;
-  flex-direction: column;
-}
-.topbar {
-  position: sticky;
-  top: 0;
-  z-index: 10;
-  background: var(--background);
-  border-bottom: 1px solid var(--soft-border);
-  height: 88px;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  padding: 0 44px;
-  gap: 20px;
 }
 .topbar-actions {
+  justify-self: end;
   display: flex;
   align-items: center;
   gap: 8px;
 }
 main#content {
-  padding: 52px 44px 80px;
-  flex: 1;
+  width: 100%;
+  max-width: 100rem;
+  margin-inline: auto;
+  padding: clamp(32px, 6vw, 80px) clamp(20px, 5vw, 80px) 64px;
+}
+main#content:has(> .studio-recovery) {
+  display: grid;
+  align-items: center;
+  padding-block: 32px;
+}
+.video-library-heading,
+.studio-loading-title {
+  margin-bottom: clamp(18px, 3vw, 36px);
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--soft-border);
+}
+.studio-recovery h1 {
+  max-width: 14ch;
+  font-size: clamp(30px, 4vw, 64px);
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+.studio-recovery p {
+  max-width: 42ch;
+  margin-block: 14px 24px;
 }
 .page-heading {
   display: flex;
@@ -506,14 +516,6 @@ tbody tr {
 }
 tbody tr:hover {
   background: var(--accent);
-}
-.workspace-footer {
-  padding: 23px 44px;
-  border-top: 1px solid var(--soft-border);
-  display: flex;
-  justify-content: space-between;
-  color: var(--muted-foreground);
-  font-size: 10px;
 }
 .empty {
   border-block: 1px solid var(--soft-border);
@@ -790,31 +792,55 @@ progress {
 .login-top {
   display: flex;
   justify-content: space-between;
+  align-items: flex-start;
 }
 .login-copy {
-  padding: clamp(60px, 10vh, 130px) 0 70px;
-  max-width: 650px;
+  margin-block: auto;
+  padding-block: clamp(32px, 9svh, 120px);
+  max-width: 44rem;
 }
 .login-copy h1 {
-  font-size: clamp(70px, 9vw, 128px);
-  line-height: 0.95;
-  margin: 22px 0 30px;
-  letter-spacing: -0.065em;
+  font-size: clamp(38px, 7vw, 88px);
+  line-height: 1.02;
+  margin-bottom: 18px;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+.login-copy h1:focus {
+  outline: none;
 }
 .login-copy .muted {
-  font-size: 20px;
-  margin-bottom: 32px;
+  max-width: 46ch;
+  font-size: clamp(16px, 2vw, 19px);
 }
-.login-copy > .caption {
+.login-copy > [data-slot="button"] {
+  min-height: 44px;
+  max-width: 100%;
+  height: auto;
+  white-space: normal;
+  margin-top: clamp(20px, 4svh, 30px);
+}
+.access [data-slot="button"]:focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 3px;
+  box-shadow: none;
+}
+.login-notice {
+  max-width: 48ch;
   margin-top: 22px;
+  padding: 14px 16px;
+  border: 1px solid var(--soft-border);
+  background: var(--accent);
 }
 .login-bottom {
   margin-top: auto;
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
+  gap: 8px 16px;
   border-top: 1px solid var(--soft-border);
   padding-top: 20px;
-  font-size: 11px;
+  font-size: 0.75rem;
   color: var(--muted-foreground);
 }
 @keyframes pulse {
@@ -833,36 +859,11 @@ progress {
   }
 }
 @media (min-width: 1500px) {
-  main#content {
-    padding: 65px 68px 90px;
-  }
-  .topbar,
-  .workspace-footer {
-    padding-left: 68px;
-    padding-right: 68px;
-  }
   td {
     padding-block: 24px;
   }
 }
 @media (max-width: 1150px) {
-  .sidebar {
-    width: 195px;
-    padding-inline: 18px;
-  }
-  .workspace {
-    margin-left: 195px;
-    width: calc(100% - 195px);
-  }
-  .topbar {
-    padding-inline: 28px;
-  }
-  main#content {
-    padding-inline: 28px;
-  }
-  .workspace-footer {
-    padding-inline: 28px;
-  }
   .film-row img {
     width: 70px;
     height: 50px;
@@ -872,58 +873,13 @@ progress {
   }
 }
 @media (max-width: 760px) {
-  .studio-shell {
-    display: block;
-    position: relative;
+  .studio-bar {
+    grid-template-columns: 1fr auto;
   }
-  .sidebar {
-    position: relative;
-    inset: auto;
-    width: 100%;
-    padding: 22px 20px 0;
-    border-right: 0;
-    border-bottom: 1px solid var(--soft-border);
-  }
-  .sidebar .wordmark {
-    font-size: 24px;
-  }
-  .sidebar .wordmark span {
-    margin-top: 6px;
-  }
-  .sidebar nav {
-    flex-direction: row;
-    margin-top: 22px;
-    gap: 2px;
-    overflow-x: auto;
-  }
-  .sidebar nav a {
-    gap: 8px;
-    padding: 11px 12px;
-    white-space: nowrap;
-    font-size: 12px;
-  }
-  .sidebar nav a svg {
-    width: 18px;
-  }
-  .sidebar-foot {
-    display: none;
-  }
-  .workspace {
-    margin: 0;
-    width: 100%;
-  }
-  .topbar {
-    position: absolute;
-    top: 12px;
-    right: 12px;
-    height: auto;
-    padding: 0;
-    border: 0;
-    background: none;
-    z-index: 20;
-  }
-  main#content {
-    padding: 28px 20px 60px;
+  .studio-bar nav {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    gap: 24px;
   }
   .page-heading {
     align-items: flex-start;
@@ -957,18 +913,6 @@ progress {
   .film-row img {
     width: 68px;
     height: 50px;
-  }
-  .workspace-footer {
-    padding: 20px;
-    gap: 15px;
-    align-items: flex-start;
-    font-size: 9px;
-  }
-  .workspace-footer span {
-    max-width: 50%;
-  }
-  .workspace-footer span:last-child {
-    text-align: right;
   }
   .bilingual,
   .media-grid {
@@ -1041,15 +985,6 @@ progress {
   .access {
     padding: 27px 24px;
   }
-  .login-copy {
-    padding-top: 75px;
-  }
-  .login-copy .muted {
-    font-size: 17px;
-  }
-  .login-bottom span {
-    display: none;
-  }
   .back-link {
     margin-top: -7px;
   }
@@ -1072,9 +1007,7 @@ body {
 }
 .caption,
 .eyebrow,
-.workspace-footer,
-.wordmark span,
-.sidebar-foot {
+.wordmark span {
   font-size: 12px;
 }
 .filters input,
@@ -1095,9 +1028,6 @@ td,
 .topbar-actions button {
   min-width: 44px;
   min-height: 44px;
-}
-.sidebar nav a {
-  font-size: 14px;
 }
 @media (max-width: 760px) {
   table {
@@ -1135,29 +1065,10 @@ td,
   .film-row {
     gap: 12px;
   }
-  .sidebar nav {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    overflow: visible;
-    gap: 2px;
-  }
-  .sidebar nav a {
-    flex-direction: column;
-    gap: 5px;
-    padding: 10px 3px;
-    font-size: 13px;
-    min-height: 63px;
-  }
-  .sidebar nav a svg {
-    width: 18px;
-  }
   .filters input {
     font-size: 14px;
   }
   .page-heading .muted {
     font-size: 14px;
-  }
-  .workspace-footer {
-    font-size: 12px;
   }
 }

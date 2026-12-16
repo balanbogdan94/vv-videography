@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -12,7 +12,27 @@ import {
 } from "@tanstack/react-router";
 import { VideosPage } from "./pages";
 import { StudioProvider } from "./state";
-import { seedExamples } from "./service-demo";
+import type { Snapshot } from "@vv/contracts";
+
+const snapshot: Snapshot = {
+  videos: ["Studiu de mișcare", "Concert", "Ocean"].map((title, order) => ({
+    id: `video-${order}`,
+    order,
+    title: { ro: title, en: title },
+    description: { ro: "", en: "" },
+    categoryId: "commercial",
+    format: "landscape",
+    source: { type: "youtube", youtubeId: "abcdefghijk" },
+    updatedAt: "2026-01-01T00:00:00.000Z",
+    featured: true,
+    includeInSite: true,
+  })),
+  categories: [
+    { id: "commercial", name: { ro: "Comercial", en: "Commercial" }, order: 0 },
+  ],
+  settings: { displayName: "Studio", email: "", phone: "", instagramUrl: "" },
+  publication: null,
+};
 
 beforeEach(() => {
   const store = new Map<string, string>();
@@ -26,10 +46,14 @@ beforeEach(() => {
     addEventListener: () => {},
     removeEventListener: () => {},
   }));
-  seedExamples();
 });
+afterEach(() => vi.unstubAllGlobals());
 
-async function renderVideos() {
+async function renderVideos(data = snapshot) {
+  const fetch = vi
+    .fn<typeof globalThis.fetch>()
+    .mockImplementation(async () => Response.json(data));
+  vi.stubGlobal("fetch", fetch);
   const root = createRootRoute();
   const router = createRouter({
     routeTree: root.addChildren([
@@ -49,9 +73,23 @@ async function renderVideos() {
     </QueryClientProvider>,
   );
   await screen.findByRole("heading", { level: 1 });
+  return fetch;
 }
 
 describe("Biblioteca de videouri", () => {
+  it("păstrează biblioteca goală când API-ul nu returnează videouri", async () => {
+    const fetch = await renderVideos({ ...snapshot, videos: [] });
+    expect(fetch).toHaveBeenCalledWith(
+      "/api/admin/snapshot",
+      expect.anything(),
+    );
+    expect(
+      screen.getByRole("link", { name: "Adaugă primul video" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: /încarcă exemple/i }),
+    ).not.toBeInTheDocument();
+  });
   it("afișează proiectele și filtrează după căutare", async () => {
     await renderVideos();
     const status = await screen.findByRole("status", { name: "" });

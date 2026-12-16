@@ -1,5 +1,7 @@
 # Verificări — 24 noiembrie 2026
 
+Raport istoric pentru prototipul cu date în browser. Implementarea curentă folosește exclusiv API-ul de conținut.
+
 - `npm run check` pe Node 24: verificarea TypeScript, 16 teste și build-ul Vite au trecut.
 - Teste automate: titluri RO/EN obligatorii, thumbnail pentru fișiere, extragerea ID-ului YouTube și respingerea hostname-urilor false, rol admin explicit, persistență/reordonare/ștergere demo, integritatea categoriilor și evitarea publicărilor paralele.
 - Verificări în browser: acces demo, date de exemplu, creare proiect YouTube vertical, filtre combinate, dialog de ștergere și eliminarea proiectelor de test, simulare de publicare, light/dark.

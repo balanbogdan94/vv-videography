@@ -8,12 +8,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { StrictMode, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import {
-  QueryClient,
-  QueryClientProvider,
-  useQuery,
-  useQueryClient,
-} from "@tanstack/react-query";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   createRootRoute,
   createRoute,
@@ -22,27 +17,22 @@ import {
   RouterProvider,
   Outlet,
   Link,
+  useLocation,
 } from "@tanstack/react-router";
 import {
   FilmStrip,
   SquaresFour,
-  ArrowUpRight,
   DotsThreeVertical,
   Sun,
   Moon,
   SignOut,
   ArrowLeft,
 } from "@phosphor-icons/react";
-import { hasAdminRole } from "@vv/contracts";
-import {
-  contentService,
-  getPrincipal,
-  isDemo,
-  signIn,
-  signOut,
-} from "./service";
+import { contentService, signOutHref } from "./service";
+import { Access } from "./access";
 import { StudioProvider, useStudio, useSnapshot, useCommand } from "./state";
 import { PublishButton } from "./publish-button";
+import { StudioContentError } from "./studio-content-error";
 import { roCount } from "./plural";
 import { Dialog, ErrorBox, Loading } from "./ui";
 import { VideosPage, CategoriesPage } from "./pages";
@@ -56,107 +46,32 @@ const queryClient = new QueryClient({
 function Root() {
   return (
     <StudioProvider>
-      <Access />
+      <Access>
+        <Shell />
+      </Access>
     </StudioProvider>
   );
 }
-function Access() {
-  const auth = useQuery({ queryKey: ["principal"], queryFn: getPrincipal }),
-    client = useQueryClient();
-  const { theme, toggleTheme } = useStudio();
-  if (auth.isPending)
-    return (
-      <main className="access">
-        <Loading />
-      </main>
-    );
-  if (auth.error)
-    return (
-      <main className="access">
-        <ErrorBox error={auth.error} retry={() => void auth.refetch()} />
-      </main>
-    );
-  if (!auth.data || !hasAdminRole(auth.data))
-    return (
-      <main className="access">
-        <div className="login-top">
-          <span className="wordmark">
-            Vlad Vira<span>STUDIO / ADMIN</span>
-          </span>
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={toggleTheme}
-            aria-label="Schimbă tema"
-          >
-            {theme === "dark" ? <Sun size={22} /> : <Moon size={22} />}
-          </Button>
-        </div>
-        <div className="login-copy">
-          <p className="eyebrow">Spațiul din spatele filmelor</p>
-          <h1>
-            O nouă
-            <br />
-            perspectivă.
-          </h1>
-          <p className="muted">Portofoliul tău, într-un singur loc.</p>
-          {auth.data ? (
-            <>
-              <ErrorBox
-                error={
-                  new Error(
-                    "Contul tău nu are rolul admin. Solicită acces administratorului Azure Static Web Apps.",
-                  )
-                }
-              />
-              <Button
-                variant="outline"
-                onClick={() => {
-                  signOut();
-                  client.clear();
-                }}
-              >
-                Schimbă contul
-              </Button>
-            </>
-          ) : (
-            <Button
-              onClick={() => {
-                signIn();
-                if (isDemo)
-                  void client.invalidateQueries({ queryKey: ["principal"] });
-              }}
-            >
-              {isDemo ? "Deschide demo-ul local" : "Continuă cu Microsoft"}
-              <ArrowUpRight size={20} />
-            </Button>
-          )}
-          {isDemo && (
-            <p className="caption">
-              Demo de dezvoltare, fără autentificare reală.
-              <br />
-              Conținutul se păstrează doar în acest browser.
-            </p>
-          )}
-        </div>
-        <p className="login-bottom">
-          Vlad Vira © {new Date().getFullYear()}{" "}
-          <span>Un spațiu pentru ceea ce creezi.</span>
-        </p>
-      </main>
-    );
-  return <Shell />;
-}
 function Shell() {
+  const pathname = useLocation({ select: (location) => location.pathname });
+  const pageTitle = pathname.startsWith("/categories")
+    ? "Categorii"
+    : "Videouri";
   const snapshot = useSnapshot(),
-    client = useQueryClient(),
     { theme, toggleTheme, notify } = useStudio(),
     [publishing, setPublishing] = useState(false);
+  const [retryingContent, setRetryingContent] = useState(false);
+  async function retryContent() {
+    setRetryingContent(true);
+    try {
+      await snapshot.refetch();
+    } finally {
+      setRetryingContent(false);
+    }
+  }
   const publish = useCommand(
     () => contentService.publish(),
-    isDemo
-      ? "Simularea publicării a început. Nu se face deploy."
-      : "Publicarea a început.",
+    "Publicarea a început.",
   );
   const publicationStatus = snapshot.data?.publication?.status;
   const previousStatus = useRef(publicationStatus);
@@ -172,13 +87,12 @@ function Shell() {
   }, [publicationStatus, snapshot.data?.publication?.message, notify]);
   const selected =
     snapshot.data?.videos.filter((v) => v.includeInSite).length ?? 0;
-  const publishLabel = isDemo ? "Simulează publicarea" : "Publică site-ul";
   return (
     <div className="studio-shell">
       <a className="skip-link" href="#content">
         Sari la conținut
       </a>
-      <aside className="sidebar">
+      <header className="studio-bar">
         <Link to="/videos" className="wordmark">
           Vlad Vira<span>STUDIO / ADMIN</span>
         </Link>
@@ -192,72 +106,59 @@ function Shell() {
             Categorii
           </Link>
         </nav>
-        <div className="sidebar-foot">
-          <span className="caption">
-            Vlad Vira © {new Date().getFullYear()}
-          </span>
-          <span className="caption">Povești privite atent.</span>
-        </div>
-      </aside>
-      <div className="workspace">
-        <header className="topbar">
-          <div className="topbar-actions">
+        <div className="topbar-actions">
+          {snapshot.data && !snapshot.error && (
             <PublishButton
               snapshot={snapshot.data}
-              label={publishLabel}
+              label="Publică site-ul"
               onClick={() => {
                 publish.reset();
                 setPublishing(true);
               }}
             />
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" aria-label="Meniu">
-                  <DotsThreeVertical size={22} weight="bold" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem onSelect={toggleTheme}>
-                  {theme === "dark" ? <Sun size={20} /> : <Moon size={20} />}
-                  {theme === "dark" ? "Temă luminoasă" : "Temă întunecată"}
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem
-                  onSelect={() => {
-                    signOut();
-                    client.removeQueries({ queryKey: ["snapshot"] });
-                    void client.invalidateQueries({
-                      queryKey: ["principal"],
-                    });
-                  }}
-                >
+          )}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon" aria-label="Meniu">
+                <DotsThreeVertical size={22} weight="bold" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem onSelect={toggleTheme}>
+                {theme === "dark" ? <Sun size={20} /> : <Moon size={20} />}
+                {theme === "dark" ? "Temă luminoasă" : "Temă întunecată"}
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem asChild>
+                <a href={signOutHref()}>
                   <SignOut size={20} />
                   Deconectare
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
-        </header>
+                </a>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+      </header>
+      <div className="workspace">
         <main id="content" tabIndex={-1}>
-          {snapshot.isPending ? (
-            <Loading />
-          ) : snapshot.error ? (
-            <ErrorBox
-              error={snapshot.error}
-              retry={() => void snapshot.refetch()}
+          {snapshot.error || (retryingContent && !snapshot.data) ? (
+            <StudioContentError
+              retrying={retryingContent}
+              onRetry={() => void retryContent()}
             />
+          ) : snapshot.isPending ? (
+            <>
+              <h1 className="studio-loading-title">{pageTitle}</h1>
+              <Loading />
+            </>
           ) : (
             <Outlet />
           )}
         </main>
-        <footer className="workspace-footer">
-          <span>Creat cu atenție. Administrat simplu.</span>
-          <span>RO / EN · 16:9 / 9:16</span>
-        </footer>
       </div>
       {publishing && (
         <Dialog
-          title={isDemo ? "Simulezi publicarea?" : "Publici selecția pe site?"}
+          title="Publici selecția pe site?"
           close={() => {
             if (!publish.isPending) setPublishing(false);
           }}
@@ -266,9 +167,8 @@ function Shell() {
             {selected === 0
               ? "Nu ai niciun film în selecție, deci site-ul ar rămâne fără filme."
               : `${roCount(selected, "film", "filme")} ${selected === 1 ? "este inclus" : "sunt incluse"} în selecție.`}{" "}
-            {isDemo
-              ? "Această acțiune verifică fluxul local și nu publică un site."
-              : "Noul conținut devine vizibil după build și deploy, de regulă în 1–3 minute."}
+            Noul conținut devine vizibil după build și deploy, de regulă în 1–3
+            minute.
           </p>
           {publish.error && <ErrorBox error={publish.error} />}
           <div className="actions">
@@ -290,12 +190,8 @@ function Shell() {
               {publish.isPending
                 ? "Se pornește…"
                 : selected === 0
-                  ? isDemo
-                    ? "Simulează fără filme"
-                    : "Publică fără filme"
-                  : isDemo
-                    ? "Pornește simularea"
-                    : "Publică acum"}
+                  ? "Publică fără filme"
+                  : "Publică acum"}
             </Button>
           </div>
         </Dialog>
@@ -327,6 +223,14 @@ const indexRoute = createRoute({
     throw redirect({ to: "/videos" });
   },
 });
+const loginRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/login",
+  validateSearch: (search): { returnTo?: string } => ({
+    returnTo: typeof search.returnTo === "string" ? search.returnTo : undefined,
+  }),
+  component: () => null,
+});
 const videosRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/videos",
@@ -350,6 +254,7 @@ const categoriesRoute = createRoute({
 const router = createRouter({
   routeTree: rootRoute.addChildren([
     indexRoute,
+    loginRoute,
     videosRoute,
     newVideoRoute,
     editVideoRoute,

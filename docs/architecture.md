@@ -35,7 +35,7 @@ Un build de conținut nu reconstruiește adminul. Paginile publice nu au nevoie 
 - Starterul cere un thumbnail în raportul ales: 9:16 pentru vertical, 16:9 pentru orizontal. Aceasta extinde convenția inițială cu thumbnail exclusiv 16:9 pentru a susține proiectele verticale.
 - Fișier video: MP4/WebM, maximum 500 MB în interfață. Thumbnail: JPG/PNG/WebP, maximum 10 MB. Backendul trebuie să aplice aceleași limite și să verifice conținutul efectiv.
 - Uploadul folosește un singur PUT Blob. „Reîncearcă” repornește de la început; nu există reluare pe blocuri după refresh. Pentru fișiere mai mari sau rețele instabile, etapa următoare este upload pe blocuri.
-- În demo, fișierele ocupă spațiul browserului. Fișierele abandonate sau ale proiectelor șterse necesită un mecanism ulterior de curățare.
+- Fișierele abandonate sau ale proiectelor șterse necesită un mecanism ulterior de curățare.
 
 ## Autorizare și consistență
 

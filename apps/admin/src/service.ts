@@ -12,13 +12,11 @@ import {
   type Snapshot,
   type VideoInput,
 } from "@vv/contracts";
-import { demoService } from "./service-demo";
+import { workspacePath } from "./login-path";
 
-const configuredMode = import.meta.env.VITE_DATA_MODE;
-if (configuredMode && !["api", "demo"].includes(configuredMode))
-  throw new Error("VITE_DATA_MODE must be api or demo.");
-export const isDemo =
-  configuredMode === "demo" || (!configuredMode && import.meta.env.DEV);
+const isLocalDevelopment =
+  import.meta.env.DEV &&
+  ["127.0.0.1", "localhost", "[::1]"].includes(globalThis.location?.hostname);
 const apiBase = (import.meta.env.VITE_API_BASE_URL || "/api/admin").replace(
   /\/$/,
   "",
@@ -31,6 +29,15 @@ export class ApiError extends Error {
     super(message);
     this.name = "ApiError";
   }
+}
+type AccessFailure = 401 | 403;
+const accessListeners = new Set<(status: AccessFailure) => void>();
+
+export function onAccessFailure(listener: (status: AccessFailure) => void) {
+  accessListeners.add(listener);
+  return () => {
+    accessListeners.delete(listener);
+  };
 }
 export type UploadOptions = {
   file: File;
@@ -61,7 +68,11 @@ async function request<T>(
       ...options.headers,
     },
   });
-  if (!response.ok)
+  if (!response.ok) {
+    if (response.status === 401 || response.status === 403) {
+      const status = response.status;
+      accessListeners.forEach((listener) => listener(status));
+    }
     throw new ApiError(
       response.status === 401
         ? "Sesiunea a expirat. Autentifică-te din nou."
@@ -70,6 +81,7 @@ async function request<T>(
           : "Serviciul de conținut nu este disponibil. Reîncearcă.",
       response.status,
     );
+  }
   if (response.status === 204) return schema.parse(undefined);
   try {
     return schema.parse(await response.json());
@@ -81,7 +93,7 @@ async function request<T>(
   }
 }
 const emptyResponse = z.unknown().transform(() => undefined);
-const apiService: ContentService = {
+export const contentService: ContentService = {
   getSnapshot: (signal) => request("/snapshot", snapshotSchema, { signal }),
   saveVideo: (input, id) =>
     request(
@@ -166,18 +178,15 @@ const apiService: ContentService = {
     );
   },
 };
-export const contentService: ContentService = isDemo ? demoService : apiService;
-export async function getPrincipal(): Promise<Principal | null> {
-  if (isDemo)
-    return sessionStorage.getItem("vv-admin:session") === "demo"
-      ? {
-          userId: "demo",
-          userDetails: "Vlad Vira / demo",
-          userRoles: ["admin"],
-          identityProvider: "demo",
-        }
-      : null;
-  const response = await fetch("/.auth/me", { credentials: "same-origin" });
+export async function getPrincipal(
+  signal?: AbortSignal,
+): Promise<Principal | null> {
+  const timeout = AbortSignal.timeout(12_000);
+  const response = await fetch("/.auth/me", {
+    credentials: "same-origin",
+    cache: "no-store",
+    signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
+  });
   if (!response.ok)
     throw new Error(
       "Autentificarea Azure Static Web Apps nu este disponibilă.",
@@ -196,17 +205,15 @@ export async function getPrincipal(): Promise<Principal | null> {
     .parse(await response.json());
   return principal.clientPrincipal;
 }
-export function signIn(): void {
-  if (isDemo) sessionStorage.setItem("vv-admin:session", "demo");
-  else
-    location.assign(
-      `/.auth/login/aad?post_login_redirect_uri=${encodeURIComponent(new URL("/videos", location.origin).href)}`,
-    );
+export function signInHref(returnTo: string): string {
+  const destination = new URL(workspacePath(returnTo), location.origin);
+  return `/.auth/login/aad?post_login_redirect_uri=${encodeURIComponent(destination.href)}`;
 }
-export function signOut(): void {
-  if (isDemo) sessionStorage.removeItem("vv-admin:session");
-  else
-    location.assign(
-      `/.auth/logout?post_logout_redirect_uri=${encodeURIComponent(location.origin)}`,
-    );
+
+export function signOutHref(): string {
+  // SWA CLI prepends the origin to the logout redirect path.
+  const destination = isLocalDevelopment
+    ? "/login"
+    : new URL("/login", location.origin).href;
+  return `/.auth/logout?post_logout_redirect_uri=${encodeURIComponent(destination)}`;
 }
