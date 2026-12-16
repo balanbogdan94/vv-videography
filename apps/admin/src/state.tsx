@@ -7,6 +7,7 @@ import {
   type ReactNode,
 } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { TooltipProvider } from "@/components/ui/tooltip";
 import { contentService } from "./service";
 const StudioContext = createContext<{
   notify: (text: string) => void;
@@ -48,7 +49,7 @@ export function StudioProvider({ children }: { children: ReactNode }) {
           }),
       }}
     >
-      {children}
+      <TooltipProvider>{children}</TooltipProvider>
       {message && (
         <div className="toast" role="status">
           <span>{message}</span>
@@ -79,15 +80,15 @@ export function useSnapshot() {
 }
 export function useCommand<T>(
   action: (input: T) => Promise<unknown>,
-  message: string,
+  message: string | ((input: T) => string),
 ) {
   const client = useQueryClient(),
     { notify } = useStudio();
   return useMutation({
     mutationFn: action,
-    onSuccess: () => {
+    onSuccess: (_, input) => {
       void client.invalidateQueries({ queryKey: ["snapshot"] });
-      notify(message);
+      notify(typeof message === "string" ? message : message(input));
     },
   });
 }

@@ -41,15 +41,18 @@ export function VideoEditorPage() {
       key={`${video?.id || "new"}:${video?.updatedAt || ""}`}
       video={video}
       categories={data.categories}
+      firstVideo={data.videos.length === 0}
     />
   );
 }
 function VideoEditor({
   video,
   categories,
+  firstVideo,
 }: {
   video?: Video;
   categories: Category[];
+  firstVideo: boolean;
 }) {
   const navigate = useNavigate(),
     [title, setTitle] = useState(video?.title || { ro: "", en: "" }),
@@ -94,11 +97,18 @@ function VideoEditor({
   );
   const [featured, setFeatured] = useState(video?.featured || false),
     [includeInSite, setIncludeInSite] = useState(video?.includeInSite || false),
-    [error, setError] = useState(""),
+    [validationErrors, setValidationErrors] = useState<string[]>([]),
     [uploading, setUploading] = useState<Record<string, boolean>>({});
+  const validationSummary = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (validationErrors.length) validationSummary.current?.focus();
+  }, [validationErrors]);
   const save = useCommand(
     (input: VideoInput) => contentService.saveVideo(input, video?.id),
-    "Videoul a fost salvat. Publică pentru a actualiza site-ul.",
+    (input) =>
+      input.includeInSite
+        ? "Videoul a fost salvat în selecție. Salvarea nu actualizează site-ul."
+        : "Ciorna a fost salvată în bibliotecă. Salvarea nu actualizează site-ul.",
   );
   const ytId = youtubeIdFromUrl(youtubeUrl),
     busy = Object.values(uploading).some(Boolean);
@@ -110,16 +120,20 @@ function VideoEditor({
       </Link>
       <div className="page-heading">
         <div>
-          <p className="eyebrow">Fiecare cadru contează</p>
+          {!firstVideo && <p className="eyebrow">Fiecare cadru contează</p>}
           <h1>{video ? "Editează video" : "Un film nou."}</h1>
-          <p className="muted">Pregătește povestea în ambele limbi.</p>
+          <p className="muted">
+            {firstVideo
+              ? "Pentru prima ciornă, adaugă titlurile în română și engleză, alege o categorie și încarcă un video sau folosește un link YouTube."
+              : "Pregătește povestea în ambele limbi."}
+          </p>
         </div>
       </div>
       <form
         className="video-form"
         onSubmit={(event) => {
           event.preventDefault();
-          if (busy) return;
+          if (busy || save.isPending) return;
           const parsed = videoInputSchema.safeParse({
             title,
             description,
@@ -134,14 +148,16 @@ function VideoEditor({
             includeInSite,
           });
           if (!parsed.success) {
-            setError(
-              parsed.error.issues
-                .map((issue) => `${issue.path.join(".")}: ${issue.message}`)
-                .join(" · "),
+            setValidationErrors(
+              parsed.error.issues.map(({ path, message }) => {
+                if (path[0] !== "title") return message;
+                const language = path[1] === "ro" ? "română" : "engleză";
+                return `Introdu un titlu în ${language}, de cel mult 200 de caractere.`;
+              }),
             );
             return;
           }
-          setError("");
+          setValidationErrors([]);
           save.mutate(parsed.data, {
             onSuccess: () => {
               void navigate({ to: "/videos" });
@@ -168,6 +184,9 @@ function VideoEditor({
                   <Input
                     required
                     maxLength={200}
+                    aria-label={
+                      lang === "ro" ? "Titlu în română" : "Titlu în engleză"
+                    }
                     value={title[lang]}
                     onChange={(e) =>
                       setTitle({ ...title, [lang]: e.target.value })
@@ -234,7 +253,11 @@ function VideoEditor({
           </div>
           {!categories.length && (
             <p className="caption">
-              Adaugă mai întâi o categorie în pagina Categorii.
+              Adaugă mai întâi o categorie în pagina{" "}
+              <Link className="inline-link" to="/categories">
+                Categorii
+              </Link>
+              .
             </p>
           )}
           <fieldset className="source-picker">
@@ -317,7 +340,7 @@ function VideoEditor({
                   />
                 )}
                 <p className="caption">
-                  Thumbnail{" "}
+                  Obligatoriu pentru un fișier propriu: thumbnail{" "}
                   {format === "portrait"
                     ? "9:16, recomandat 900 × 1600 px"
                     : "16:9, recomandat 1600 × 900 px"}
@@ -379,29 +402,40 @@ function VideoEditor({
             <span>
               Include în site
               <span className="caption">
-                Devine vizibil după următoarea publicare.
+                Lasă opțiunea debifată pentru a păstra filmul ca ciornă. Bifarea
+                îl adaugă în selecția pentru următoarea publicare.
               </span>
             </span>
           </label>
         </section>
-        {error && <ErrorBox error={new Error(error)} />}{" "}
+        {validationErrors.length > 0 && (
+          <div ref={validationSummary} tabIndex={-1}>
+            <ErrorBox error={new Error(validationErrors.join(" "))} />
+          </div>
+        )}
         {save.error && <ErrorBox error={save.error} />}
         <div className="form-bottom">
-          <span className="caption">
+          <span className="caption" id="video-save-note">
             {isDemo
-              ? "Salvare locală în acest browser."
+              ? "Salvezi doar în acest browser. Salvarea nu pornește simularea publicării."
               : "Salvarea nu declanșează publicarea."}
           </span>
           <div className="actions">
             <Button asChild variant="outline">
               <Link to="/videos">Renunță</Link>
             </Button>
-            <Button type="submit" disabled={save.isPending || busy}>
+            <Button
+              type="submit"
+              aria-describedby="video-save-note"
+              disabled={save.isPending || busy}
+            >
               {save.isPending
                 ? "Se salvează…"
                 : busy
                   ? "Upload în curs…"
-                  : "Salvează video"}
+                  : includeInSite
+                    ? "Salvează video"
+                    : "Salvează ciorna"}
               <ArrowUpRight size={18} />
             </Button>
           </div>
@@ -429,6 +463,7 @@ function UploadField({
     [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
     [drag, setDrag] = useState(false);
+  const chooseLabel = kind === "video" ? "Alege videoul" : "Alege thumbnail-ul";
   useEffect(
     () => () => {
       abort.current?.abort();
@@ -531,13 +566,12 @@ function UploadField({
           disabled={busy}
           onClick={() => input.current?.click()}
         >
-          Alege un fișier
+          {chooseLabel}
         </Button>
         <input
           ref={input}
           type="file"
-          className="sr-only"
-          tabIndex={-1}
+          hidden
           accept={
             kind === "video"
               ? "video/mp4,video/webm"

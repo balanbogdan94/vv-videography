@@ -23,7 +23,7 @@ npm run build
 ## Ce este implementat
 
 - Bibliotecă de proiecte cu căutare, filtre, editare, eliminare și reordonare.
-- Formular cu titlu și descriere RO/EN, categorii, formate 9:16 și 16:9, fișier MP4/WebM sau link YouTube, selecție pentru pagina principală și includere în site.
+- Formular cu titlu și descriere RO/EN, categorii, formate 9:16 și 16:9, fișier MP4/WebM sau link YouTube, selecție pentru pagina principală și includere în site. Pentru a salva prima ciornă, lasă „Include în site” debifat și apasă „Salvează ciorna”. Salvarea nu pornește publicarea.
 - Upload cu drag & drop, progres, anulare și reîncercare de la început; validare de tip, dimensiune și raport pentru thumbnail.
 - Categorii bilingve cu ordine editabilă, setări de identitate/contact și starea ultimei publicări.
 - Temă light/dark după sistem, alegere manuală persistentă, header sticky și afișare adaptată ecranelor mici.

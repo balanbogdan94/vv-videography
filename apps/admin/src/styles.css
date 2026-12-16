@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "@fontsource-variable/instrument-sans";
 @import "tw-animate-css";
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 @theme inline {
   --font-sans: "Instrument Sans Variable", sans-serif;
   --color-background: var(--background);
@@ -315,38 +316,14 @@ body {
   height: 88px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   padding: 0 44px;
   gap: 20px;
-}
-.workspace-label {
-  font-size: 13px;
-  white-space: nowrap;
-}
-.workspace-label .muted {
-  margin-left: 12px;
 }
 .topbar-actions {
   display: flex;
   align-items: center;
   gap: 8px;
-}
-.demo-banner {
-  padding: 11px 44px;
-  background: var(--accent);
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  font-size: 11px;
-  letter-spacing: 0.01em;
-  color: var(--muted-foreground);
-}
-.demo-dot {
-  width: 5px;
-  height: 5px;
-  background: var(--muted-foreground);
-  border-radius: 50%;
-  flex-shrink: 0;
 }
 main#content {
   padding: 52px 44px 80px;
@@ -366,13 +343,38 @@ main#content {
   font-size: 14px;
 }
 .filters {
-  display: grid;
-  grid-template-columns: minmax(180px, 1.3fr) repeat(3, minmax(130px, 1fr));
+  display: flex;
   gap: 12px;
 }
-.filters input,
-.filters select {
-  font-size: 13px;
+.filters .search {
+  flex: 1;
+}
+.filters-trigger {
+  min-height: 46px;
+  padding-inline: 16px;
+}
+.filters-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: var(--foreground);
+  color: var(--background);
+  font-size: 12px;
+}
+.filters-fields {
+  display: grid;
+  gap: 20px;
+  padding: 8px 24px 0;
+}
+.filters-field {
+  display: grid;
+  gap: 8px;
+}
+.filters-field > span {
+  font-size: 14px;
 }
 .search {
   position: relative;
@@ -422,7 +424,7 @@ td {
 }
 th:first-child,
 td:first-child {
-  padding-left: 0;
+  padding-left: 16px;
 }
 th:last-child,
 td:last-child {
@@ -435,13 +437,6 @@ td:last-child {
   min-height: 60px;
   font-size: 15px;
   letter-spacing: -0.02em;
-}
-.film-row small {
-  display: block;
-  color: var(--muted-foreground);
-  font-size: 11px;
-  letter-spacing: 0;
-  margin-top: 5px;
 }
 .film-row img,
 .film-placeholder {
@@ -456,37 +451,61 @@ td:last-child {
   align-items: center;
   justify-content: center;
 }
-.status {
+td:first-child {
+  width: 50%;
+}
+.film-row > span {
+  min-width: 0;
+  white-space: normal;
+}
+.film-meta {
+  display: block;
+  white-space: nowrap;
+  margin-top: 4px;
+  font-size: 12px;
+  letter-spacing: 0;
+  color: var(--muted-foreground);
+}
+.meta-category {
+  display: none;
+}
+.publish-wrap {
+  position: relative;
+  display: inline-flex;
+}
+.publish-dot {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid var(--primary);
+  background: var(--background);
+  pointer-events: none;
+}
+.publish-dot[data-state="failed"] {
+  background: var(--destructive);
+}
+.status-icon {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  font-size: 10px;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
   border: 1px solid var(--soft-border);
-  padding: 5px 8px;
-}
-.status:before {
-  content: "";
-  width: 4px;
-  height: 4px;
   border-radius: 50%;
-  background: var(--foreground);
 }
 .row-actions {
   display: flex;
   align-items: center;
   gap: 1px;
 }
-.row-actions a {
-  font-size: 11px;
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 9px;
-  text-decoration: underline;
-  text-underline-offset: 4px;
+tbody tr {
+  transition: background-color 150ms;
 }
-.row-actions .icon-button {
-  min-width: 36px;
+tbody tr:hover {
+  background: var(--accent);
 }
 .workspace-footer {
   padding: 23px 44px;
@@ -818,13 +837,9 @@ progress {
     padding: 65px 68px 90px;
   }
   .topbar,
-  .demo-banner,
   .workspace-footer {
     padding-left: 68px;
     padding-right: 68px;
-  }
-  .filters {
-    grid-template-columns: minmax(260px, 1.7fr) repeat(3, 1fr);
   }
   td {
     padding-block: 24px;
@@ -842,18 +857,11 @@ progress {
   .topbar {
     padding-inline: 28px;
   }
-  .workspace-label .muted {
-    display: none;
-  }
   main#content {
     padding-inline: 28px;
   }
-  .demo-banner,
   .workspace-footer {
     padding-inline: 28px;
-  }
-  .filters {
-    grid-template-columns: 1fr 1fr;
   }
   .film-row img {
     width: 70px;
@@ -866,6 +874,7 @@ progress {
 @media (max-width: 760px) {
   .studio-shell {
     display: block;
+    position: relative;
   }
   .sidebar {
     position: relative;
@@ -904,32 +913,17 @@ progress {
     width: 100%;
   }
   .topbar {
-    height: 74px;
-    padding: 0 20px;
-    gap: 8px;
-  }
-  .workspace-label {
-    font-size: 11px;
-  }
-  .topbar-actions {
-    gap: 0;
-  }
-  .topbar-actions .button {
-    font-size: 11px;
-    gap: 7px;
-    padding: 10px 12px;
-    margin-left: 3px;
-  }
-  .topbar-actions .icon-button {
-    min-width: 38px;
-  }
-  .demo-banner {
-    padding: 10px 20px;
-    line-height: 1.6;
-    font-size: 10px;
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    height: auto;
+    padding: 0;
+    border: 0;
+    background: none;
+    z-index: 20;
   }
   main#content {
-    padding: 35px 20px 60px;
+    padding: 28px 20px 60px;
   }
   .page-heading {
     align-items: flex-start;
@@ -938,12 +932,9 @@ progress {
     flex-wrap: wrap;
   }
   .page-heading h1 {
-    font-size: 42px;
+    font-size: 36px;
   }
   .page-heading .muted {
-    font-size: 12px;
-  }
-  .page-heading > .button {
     font-size: 12px;
   }
   .eyebrow {
@@ -953,8 +944,7 @@ progress {
   .filters {
     gap: 9px;
   }
-  .filters input,
-  .filters select {
+  .filters input {
     font-size: 12px;
     min-height: 44px;
   }
@@ -967,9 +957,6 @@ progress {
   .film-row img {
     width: 68px;
     height: 50px;
-  }
-  .row-actions .icon-button {
-    min-width: 44px;
   }
   .workspace-footer {
     padding: 20px;
@@ -1034,9 +1021,6 @@ progress {
     flex-wrap: wrap;
     padding: 15px;
   }
-  .error-box .button {
-    margin-left: 36px;
-  }
   .empty {
     padding: 50px 10px;
   }
@@ -1090,18 +1074,12 @@ body {
 .eyebrow,
 .workspace-footer,
 .wordmark span,
-.film-row small,
 .sidebar-foot {
   font-size: 12px;
 }
-.workspace-label,
-.demo-banner,
 .filters input,
-.filters select,
 .result,
 th,
-.row-actions a,
-.status,
 .back-link,
 .upload-done {
   font-size: 13px;
@@ -1110,14 +1088,53 @@ td,
 .page-heading .muted {
   font-size: 14px;
 }
-.row-actions .icon-button,
-.topbar-actions .icon-button {
+.row-actions button {
   min-width: 44px;
+  min-height: 44px;
+}
+.topbar-actions button {
+  min-width: 44px;
+  min-height: 44px;
 }
 .sidebar nav a {
   font-size: 14px;
 }
 @media (max-width: 760px) {
+  table {
+    white-space: normal;
+  }
+  th:nth-child(3),
+  td:nth-child(3),
+  .col-category {
+    display: none;
+  }
+  .meta-category {
+    display: inline;
+  }
+  td:first-child {
+    width: auto;
+  }
+  th:nth-child(4),
+  td:nth-child(4),
+  th:nth-child(5),
+  td:nth-child(5) {
+    width: 1%;
+  }
+  td:nth-child(4),
+  td:nth-child(5) {
+    padding-inline: 4px;
+  }
+  th,
+  td {
+    padding-inline: 8px;
+  }
+  th:first-child,
+  td:first-child {
+    padding-left: 12px;
+  }
+  .film-row {
+    gap: 12px;
+  }
   .sidebar nav {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1134,24 +1151,8 @@ td,
   .sidebar nav a svg {
     width: 18px;
   }
-  .workspace-label {
-    display: none;
-  }
-  .topbar {
-    justify-content: flex-end;
-  }
-  .topbar-actions .button {
-    font-size: 13px;
-  }
-  .filters input,
-  .filters select {
+  .filters input {
     font-size: 14px;
-  }
-  .filters {
-    grid-template-columns: 1fr;
-  }
-  .filters .search {
-    grid-column: 1/-1;
   }
   .page-heading .muted {
     font-size: 14px;

@@ -1,7 +1,18 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { SelectField } from "@/components/select-field";
-import { useState } from "react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import { useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import {
   Plus,
@@ -10,26 +21,70 @@ import {
   ArrowDown,
   ArrowUpRight,
   Trash,
+  DotsThreeVertical,
   FilmStrip,
+  Globe,
+  House,
+  PencilSimpleLine,
 } from "@phosphor-icons/react";
-import { categorySchema, type Category } from "@vv/contracts";
+import { categorySchema, type Category, type Video } from "@vv/contracts";
 import { contentService, isDemo } from "./service";
 import { seedExamples } from "./service-demo";
 import { useCommand, useSnapshot, useStudio, errorMessage } from "./state";
 import { Dialog, Empty, ErrorBox } from "./ui";
+import {
+  VideoFiltersSheet,
+  countActiveFilters,
+  noVideoFilters,
+  resultsLabel,
+} from "./video-filters";
+import { roCount } from "./plural";
 import { useQueryClient } from "@tanstack/react-query";
+const stateLabels = {
+  home: "Pe prima pagină",
+  live: "Pe site",
+  draft: "Ciornă",
+} as const;
+function videoState(video: Video): keyof typeof stateLabels {
+  if (!video.includeInSite) return "draft";
+  return video.featured ? "home" : "live";
+}
+function matchesStatus(video: Video, status: string) {
+  const state = videoState(video);
+  return (
+    status === "all" ||
+    state === status ||
+    (status === "live" && state === "home")
+  );
+}
+function StatusIcon({
+  label,
+  children,
+}: {
+  label: string;
+  children: ReactNode;
+}) {
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <span className="status-icon" role="img" aria-label={label}>
+          {children}
+        </span>
+      </TooltipTrigger>
+      <TooltipContent>{label}</TooltipContent>
+    </Tooltip>
+  );
+}
 export function VideosPage() {
   const { data } = useSnapshot(),
     [query, setQuery] = useState(""),
-    [category, setCategory] = useState("all"),
-    [format, setFormat] = useState("all"),
-    [status, setStatus] = useState("all"),
-    [deleting, setDeleting] = useState<string | null>(null),
+    [filters, setFilters] = useState(noVideoFilters),
+    [deleting, setDeleting] = useState<Video | null>(null),
     client = useQueryClient(),
     { notify } = useStudio();
   const remove = useCommand(
     (id: string) => contentService.deleteVideo(id),
-    "Videoul a fost eliminat din bibliotecă. Publică pentru a actualiza site-ul.",
+    "Videoul a fost șters din bibliotecă. Publică pentru a actualiza site-ul.",
   );
   const reorder = useCommand(
     (ids: string[]) => contentService.reorderVideos(ids),
@@ -39,15 +94,15 @@ export function VideosPage() {
   const all = [...data.videos].sort((a, b) => a.order - b.order);
   const rows = all.filter(
     (video) =>
-      (category === "all" || video.categoryId === category) &&
-      (format === "all" || video.format === format) &&
-      (status === "all" || video.includeInSite === (status === "ready")) &&
+      (filters.category === "all" || video.categoryId === filters.category) &&
+      (filters.format === "all" || video.format === filters.format) &&
+      matchesStatus(video, filters.status) &&
       `${video.title.ro} ${video.title.en}`
         .toLocaleLowerCase("ro")
         .includes(query.toLocaleLowerCase("ro")),
   );
-  const filtered =
-    !!query || category !== "all" || format !== "all" || status !== "all";
+  const filtered = !!query || countActiveFilters(filters) > 0;
+  const showLibraryControls = all.length > 0 || filtered;
   const move = (id: string, delta: number) => {
     const ids = all.map((v) => v.id),
       i = ids.indexOf(id),
@@ -62,75 +117,60 @@ export function VideosPage() {
     <>
       <div className="page-heading">
         <div>
-          <p className="eyebrow">Biblioteca ta</p>
           <h1>Videouri</h1>
-          <p className="muted">
-            {data.videos.length} proiecte ·{" "}
-            {data.videos.filter((v) => v.includeInSite).length} în selecția
-            pentru site
-          </p>
+          {showLibraryControls && (
+            <p className="muted">
+              {roCount(data.videos.length, "proiect", "proiecte")} ·{" "}
+              {data.videos.filter((v) => v.includeInSite).length} pe site
+            </p>
+          )}
         </div>
-        <Button asChild>
-          <Link to="/videos/new">
-            <Plus size={19} />
-            Adaugă video
-          </Link>
-        </Button>
+        {showLibraryControls && (
+          <Button asChild className="h-11">
+            <Link to="/videos/new">
+              <Plus size={19} />
+              Adaugă video
+            </Link>
+          </Button>
+        )}
       </div>
-      <div className="filters">
-        <label className="search">
-          <MagnifyingGlass size={20} />
-          <Input
-            type="search"
-            aria-label="Caută un video"
-            placeholder="Caută după titlu…"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-        </label>
-        <SelectField
-          label="Categorie"
-          value={category}
-          onValueChange={setCategory}
-          options={[
-            { value: "all", label: "Toate categoriile" },
-            ...data.categories.map((c) => ({ value: c.id, label: c.name.ro })),
-          ]}
-        />
-        <SelectField
-          label="Format"
-          value={format}
-          onValueChange={setFormat}
-          options={[
-            { value: "all", label: "Toate formatele" },
-            { value: "portrait", label: "Vertical · 9:16" },
-            { value: "landscape", label: "Orizontal · 16:9" },
-          ]}
-        />
-        <SelectField
-          label="Stare"
-          value={status}
-          onValueChange={setStatus}
-          options={[
-            { value: "all", label: "Toate stările" },
-            { value: "ready", label: "În selecție" },
-            { value: "draft", label: "Ciornă" },
-          ]}
-        />
-      </div>
-      <p className="result" role="status">
-        {rows.length} rezultate
-      </p>
+      {showLibraryControls && (
+        <>
+          <div className="filters">
+            <label className="search">
+              <MagnifyingGlass size={20} />
+              <Input
+                type="search"
+                aria-label="Caută un video"
+                placeholder="Caută după titlu…"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+              />
+            </label>
+            <VideoFiltersSheet
+              categories={data.categories}
+              filters={filters}
+              onChange={setFilters}
+              resultCount={rows.length}
+            />
+          </div>
+          <p className="result" role="status">
+            {resultsLabel(rows.length)}
+          </p>
+        </>
+      )}
       {rows.length ? (
         <div className="table-scroll">
           <table>
             <thead>
               <tr>
                 <th>Proiect</th>
-                <th>Categorie</th>
-                <th>Format</th>
+                <th className="col-category">Categorie</th>
+                <th>Redări</th>
                 <th>Stare</th>
-                <th>Acțiuni</th>
+                <th>
+                  <span className="sr-only">Acțiuni</span>
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -141,6 +181,10 @@ export function VideosPage() {
                   (video.source.type === "youtube"
                     ? `https://i.ytimg.com/vi/${video.source.youtubeId}/hqdefault.jpg`
                     : undefined);
+                const state = videoState(video);
+                const categoryName =
+                  data.categories.find((c) => c.id === video.categoryId)?.name
+                    .ro || "—";
                 return (
                   <tr key={video.id}>
                     <td>
@@ -158,69 +202,71 @@ export function VideosPage() {
                         )}
                         <span>
                           {video.title.ro}
-                          <small>
-                            {video.source.type === "youtube"
-                              ? "YouTube"
-                              : "Fișier video"}
-                            {video.featured ? " / Featured" : ""}
+                          <small className="film-meta">
+                            <span className="meta-category">
+                              {categoryName} ·{" "}
+                            </span>
+                            {video.format === "portrait" ? "9:16" : "16:9"}
                           </small>
                         </span>
                       </Link>
                     </td>
-                    <td>
-                      {data.categories.find((c) => c.id === video.categoryId)
-                        ?.name.ro || "—"}
-                    </td>
-                    <td>{video.format === "portrait" ? "9:16" : "16:9"}</td>
-                    <td>
-                      <span className="status">
-                        {video.includeInSite ? "În selecție" : "Ciornă"}
-                      </span>
+                    <td className="col-category">{categoryName}</td>
+                    <td className="muted" aria-label="Redări indisponibile">
+                      —
                     </td>
                     <td>
-                      <div className="row-actions">
-                        <Link
-                          to="/videos/$videoId"
-                          params={{ videoId: video.id }}
-                        >
-                          Editează
-                        </Link>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon"
-                          disabled={
-                            filtered || index === 0 || reorder.isPending
-                          }
-                          aria-label={`Mută sus ${video.title.ro}`}
-                          onClick={() => move(video.id, -1)}
-                        >
-                          <ArrowUp size={17} />
-                        </Button>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon"
-                          disabled={
-                            filtered ||
-                            index === all.length - 1 ||
-                            reorder.isPending
-                          }
-                          aria-label={`Mută jos ${video.title.ro}`}
-                          onClick={() => move(video.id, 1)}
-                        >
-                          <ArrowDown size={17} />
-                        </Button>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon"
-                          aria-label={`Șterge ${video.title.ro}`}
-                          onClick={() => setDeleting(video.id)}
-                        >
-                          <Trash size={18} />
-                        </Button>
-                      </div>
+                      <StatusIcon label={stateLabels[state]}>
+                        {state === "home" ? (
+                          <House size={20} />
+                        ) : state === "live" ? (
+                          <Globe size={20} />
+                        ) : (
+                          <PencilSimpleLine size={20} />
+                        )}
+                      </StatusIcon>
+                    </td>
+                    <td>
+                      <DropdownMenu modal={false}>
+                        <DropdownMenuTrigger asChild>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            className="size-11"
+                            aria-label={`Acțiuni pentru ${video.title.ro}`}
+                          >
+                            <DotsThreeVertical size={22} weight="bold" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuItem
+                            disabled={
+                              filtered || index === 0 || reorder.isPending
+                            }
+                            onSelect={() => move(video.id, -1)}
+                          >
+                            <ArrowUp size={18} />
+                            Mută sus
+                          </DropdownMenuItem>
+                          <DropdownMenuItem
+                            disabled={
+                              filtered ||
+                              index === all.length - 1 ||
+                              reorder.isPending
+                            }
+                            onSelect={() => move(video.id, 1)}
+                          >
+                            <ArrowDown size={18} />
+                            Mută jos
+                          </DropdownMenuItem>
+                          <DropdownMenuSeparator />
+                          <DropdownMenuItem onSelect={() => setDeleting(video)}>
+                            <Trash size={18} />
+                            Șterge
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
                     </td>
                   </tr>
                 );
@@ -230,18 +276,14 @@ export function VideosPage() {
         </div>
       ) : (
         <Empty
-          title={
-            filtered ? "Niciun proiect găsit." : "Primul film începe aici."
-          }
+          title={filtered ? "Niciun proiect găsit." : "Salvează primul film."}
         >
           {filtered ? (
             <Button
               variant="outline"
               onClick={() => {
                 setQuery("");
-                setCategory("all");
-                setFormat("all");
-                setStatus("all");
+                setFilters(noVideoFilters);
               }}
             >
               Resetează filtrele
@@ -249,8 +291,8 @@ export function VideosPage() {
           ) : (
             <>
               <p className="muted">
-                Adaugă un fișier video sau un link YouTube, în format orizontal
-                sau vertical.
+                Adaugă un fișier video sau un link YouTube și păstrează filmul
+                ca ciornă în bibliotecă. Salvarea nu îl publică.
               </p>
               <Button asChild>
                 <Link to="/videos/new">
@@ -285,24 +327,36 @@ export function VideosPage() {
       )}
       {reorder.error && <ErrorBox error={reorder.error} />}{" "}
       {deleting && (
-        <Dialog title="Elimini acest video?" close={() => setDeleting(null)}>
+        <Dialog
+          title={`Ștergi „${deleting.title.ro}”?`}
+          close={() => setDeleting(null)}
+        >
           <p>
-            Proiectul va fi eliminat din bibliotecă. Site-ul public se
-            actualizează după următoarea publicare. Fișierele media necesită
-            curățare separată în backend.
+            Filmul dispare din bibliotecă. Site-ul public se actualizează la
+            următoarea publicare.
+            {deleting.source.type === "file" &&
+              " Fișierele încărcate nu sunt șterse automat."}
           </p>
           {remove.error && <ErrorBox error={remove.error} />}
           <div className="actions">
-            <Button variant="outline" onClick={() => setDeleting(null)}>
+            <Button
+              variant="outline"
+              className="h-11"
+              onClick={() => setDeleting(null)}
+            >
               Renunță
             </Button>
             <Button
+              variant="destructive"
+              className="h-11"
               disabled={remove.isPending}
               onClick={() =>
-                remove.mutate(deleting, { onSuccess: () => setDeleting(null) })
+                remove.mutate(deleting.id, {
+                  onSuccess: () => setDeleting(null),
+                })
               }
             >
-              {remove.isPending ? "Se elimină…" : "Elimină video"}
+              {remove.isPending ? "Se șterge…" : "Șterge video"}
             </Button>
           </div>
         </Dialog>

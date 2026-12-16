@@ -63,4 +63,57 @@ describe("Biblioteca de videouri", () => {
     );
     expect(await screen.findByText("0 rezultate")).toBeInTheDocument();
   });
+  it("arată în listă doar starea esențială, iar acțiunile stau în meniul rândului", async () => {
+    await renderVideos();
+    expect(
+      screen.getAllByRole("img", { name: "Pe prima pagină" }),
+    ).toHaveLength(3);
+    expect(
+      screen.queryByRole("img", { name: "Ciornă" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("columnheader", { name: "Format" }),
+    ).not.toBeInTheDocument();
+    await userEvent.click(
+      screen.getByRole("button", { name: "Acțiuni pentru Studiu de mișcare" }),
+    );
+    expect(
+      await screen.findByRole("menuitem", { name: "Mută jos" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("menuitem", { name: "Șterge" }),
+    ).toBeInTheDocument();
+  });
+  it("păstrează doar căutarea în pagină, iar celelalte filtre stau în panoul lateral", async () => {
+    await renderVideos();
+    expect(
+      screen.getByRole("searchbox", { name: "Caută un video" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("combobox", { name: "Categorie" }),
+    ).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Filtre" }));
+    for (const name of ["Categorie", "Format", "Stare"])
+      expect(await screen.findByRole("combobox", { name })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Resetează filtrele" }),
+    ).toBeDisabled();
+  });
+  it("cere confirmarea ștergerii cu numele filmului și buton destructiv", async () => {
+    await renderVideos();
+    await userEvent.click(
+      screen.getByRole("button", { name: "Acțiuni pentru Studiu de mișcare" }),
+    );
+    await userEvent.click(
+      await screen.findByRole("menuitem", { name: "Șterge" }),
+    );
+    expect(
+      await screen.findByRole("heading", {
+        name: "Ștergi „Studiu de mișcare”?",
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Șterge video" }),
+    ).toBeInTheDocument();
+  });
 });

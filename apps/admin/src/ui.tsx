@@ -12,7 +12,6 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
-  DialogDescription,
 } from "@/components/ui/dialog";
 import { errorMessage } from "./state";
 export function ErrorBox({
@@ -56,7 +55,7 @@ export function Empty({
 }) {
   return (
     <section className="empty">
-      <FilmStrip size={36} weight="light" />
+      <FilmStrip size={36} weight="light" aria-hidden="true" />
       <h2>{title}</h2>
       {children}
     </section>
@@ -76,7 +75,6 @@ export function Dialog({
       <DialogContent aria-describedby={undefined}>
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
-          <DialogDescription className="sr-only">{title}</DialogDescription>
         </DialogHeader>
         {children}
       </DialogContent>
