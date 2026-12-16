@@ -28,9 +28,8 @@ import {
   PencilSimpleLine,
 } from "@phosphor-icons/react";
 import { categorySchema, type Category, type Video } from "@vv/contracts";
-import { contentService, isDemo } from "./service";
-import { seedExamples } from "./service-demo";
-import { useCommand, useSnapshot, useStudio, errorMessage } from "./state";
+import { contentService } from "./service";
+import { useCommand, useSnapshot } from "./state";
 import { Dialog, Empty, ErrorBox } from "./ui";
 import {
   VideoFiltersSheet,
@@ -39,7 +38,6 @@ import {
   resultsLabel,
 } from "./video-filters";
 import { roCount } from "./plural";
-import { useQueryClient } from "@tanstack/react-query";
 const stateLabels = {
   home: "Pe prima pagină",
   live: "Pe site",
@@ -79,9 +77,7 @@ export function VideosPage() {
   const { data } = useSnapshot(),
     [query, setQuery] = useState(""),
     [filters, setFilters] = useState(noVideoFilters),
-    [deleting, setDeleting] = useState<Video | null>(null),
-    client = useQueryClient(),
-    { notify } = useStudio();
+    [deleting, setDeleting] = useState<Video | null>(null);
   const remove = useCommand(
     (id: string) => contentService.deleteVideo(id),
     "Videoul a fost șters din bibliotecă. Publică pentru a actualiza site-ul.",
@@ -115,7 +111,7 @@ export function VideosPage() {
   };
   return (
     <>
-      <div className="page-heading">
+      <div className="page-heading video-library-heading">
         <div>
           <h1>Videouri</h1>
           {showLibraryControls && (
@@ -300,22 +296,6 @@ export function VideosPage() {
                   <ArrowUpRight size={19} />
                 </Link>
               </Button>
-              {isDemo && (
-                <Button
-                  variant="link"
-                  onClick={() => {
-                    try {
-                      seedExamples();
-                      void client.invalidateQueries({ queryKey: ["snapshot"] });
-                      notify("Au fost încărcate trei proiecte demonstrative.");
-                    } catch (error) {
-                      notify(errorMessage(error));
-                    }
-                  }}
-                >
-                  Încarcă exemple demonstrative
-                </Button>
-              )}
             </>
           )}
         </Empty>

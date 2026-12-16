@@ -19,7 +19,7 @@ import {
   type Category,
   type VideoInput,
 } from "@vv/contracts";
-import { contentService, isDemo } from "./service";
+import { contentService } from "./service";
 import { useCommand, useSnapshot, errorMessage } from "./state";
 import { ErrorBox } from "./ui";
 const MAX_VIDEO = 500 * 1024 * 1024,
@@ -416,9 +416,7 @@ function VideoEditor({
         {save.error && <ErrorBox error={save.error} />}
         <div className="form-bottom">
           <span className="caption" id="video-save-note">
-            {isDemo
-              ? "Salvezi doar în acest browser. Salvarea nu pornește simularea publicării."
-              : "Salvarea nu declanșează publicarea."}
+            Salvarea nu declanșează publicarea.
           </span>
           <div className="actions">
             <Button asChild variant="outline">
