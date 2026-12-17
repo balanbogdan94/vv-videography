@@ -1,0 +1,7 @@
+scripts:
+  - name: Run
+    command: npm run dev
+
+# Open the SWA emulator (auth + /api proxy), not the Vite port printed first.
+server_ready_pattern: "emulator started at[^h]*(https?://[0-9.]+:[0-9]+)"
+auto_open_in_browser: true
