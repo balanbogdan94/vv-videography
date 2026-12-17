@@ -2,6 +2,7 @@ import { useParams } from "@tanstack/react-router";
 import { useSnapshot } from "@/hooks/use-snapshot";
 import { VideoEditor } from "./components/video-editor";
 import { VideoNotFound } from "./components/video-not-found";
+import "./index.styles.css";
 
 export function VideoEditorPage() {
   const { videoId } = useParams({ strict: false });

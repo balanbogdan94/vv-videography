@@ -9,6 +9,7 @@ import { VideoTable } from "./components/video-table";
 import { VideoToolbar } from "./components/video-toolbar";
 import { useReorderVideos } from "./hooks/use-reorder-videos";
 import { useVideoLibrary } from "./hooks/use-video-library";
+import "./index.styles.css";
 
 export function VideosPage() {
   const { data } = useSnapshot();

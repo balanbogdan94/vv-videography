@@ -1,5 +1,6 @@
 import { useSnapshot } from "@/hooks/use-snapshot";
 import { CategoryEditor } from "./components/category-editor";
+import "./index.styles.css";
 
 export function CategoriesPage() {
   const { data } = useSnapshot();

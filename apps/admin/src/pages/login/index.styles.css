@@ -1,0 +1,65 @@
+.access {
+  min-height: 100dvh;
+  padding: 40px 6%;
+  display: flex;
+  flex-direction: column;
+}
+.login-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+.login-copy {
+  margin-block: auto;
+  padding-block: clamp(32px, 9svh, 120px);
+  max-width: 44rem;
+}
+.login-copy h1 {
+  font-size: clamp(38px, 7vw, 88px);
+  line-height: 1.02;
+  margin-bottom: 18px;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+.login-copy h1:focus {
+  outline: none;
+}
+.login-copy .muted {
+  max-width: 46ch;
+  font-size: clamp(16px, 2vw, 19px);
+}
+.login-copy > [data-slot="button"] {
+  min-height: 44px;
+  max-width: 100%;
+  height: auto;
+  white-space: normal;
+  margin-top: clamp(20px, 4svh, 30px);
+}
+.access [data-slot="button"]:focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 3px;
+  box-shadow: none;
+}
+.login-notice {
+  max-width: 48ch;
+  margin-top: 22px;
+  padding: 14px 16px;
+  border: 1px solid var(--soft-border);
+  background: var(--accent);
+}
+.login-bottom {
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 16px;
+  border-top: 1px solid var(--soft-border);
+  padding-top: 20px;
+  font-size: 0.75rem;
+  color: var(--muted-foreground);
+}
+@media (max-width: 760px) {
+  .access {
+    padding: 27px 24px;
+  }
+}
