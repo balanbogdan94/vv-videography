@@ -2,7 +2,7 @@
 
 ## Implementat în acest repository
 
-Adminul este o aplicație React SPA cu TypeScript. Vite produce fișiere statice care pot fi livrate de Azure Static Web Apps. TanStack Router gestionează rutele, TanStack Query operațiile asincrone și invalidarea datelor, iar `@vv/contracts` validează datele cu Zod. Stilurile folosesc tokens CSS, Instrument Sans găzduit local și Tailwind CSS v4 disponibil în build.
+Adminul este o aplicație React SPA cu TypeScript. Vite produce fișiere statice care pot fi livrate de Azure Static Web Apps. TanStack Router gestionează rutele, TanStack Query operațiile asincrone și invalidarea datelor, zustand ține state-ul global de interfață (temă, notificări), iar `@vv/contracts` validează datele cu Zod. Stilurile folosesc tokens CSS, Instrument Sans găzduit local și Tailwind CSS v4 disponibil în build.
 
 ```mermaid
 flowchart LR
