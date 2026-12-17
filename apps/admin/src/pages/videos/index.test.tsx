@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
@@ -10,7 +10,7 @@ import {
   createRoute,
   createRouter,
 } from "@tanstack/react-router";
-import { VideosPage } from "./pages";
+import { VideosPage } from "./index";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import type { Snapshot } from "@vv/contracts";
 
@@ -140,5 +140,23 @@ describe("Biblioteca de videouri", () => {
     expect(
       screen.getByRole("button", { name: "Șterge video" }),
     ).toBeInTheDocument();
+  });
+  it("salvează ordinea nouă când mutăm un film mai jos", async () => {
+    const fetch = await renderVideos();
+    await userEvent.click(
+      screen.getByRole("button", { name: "Acțiuni pentru Studiu de mișcare" }),
+    );
+    await userEvent.click(
+      await screen.findByRole("menuitem", { name: "Mută jos" }),
+    );
+    await waitFor(() =>
+      expect(fetch).toHaveBeenCalledWith(
+        "/api/admin/videos/order",
+        expect.objectContaining({
+          method: "PUT",
+          body: JSON.stringify({ ids: ["video-1", "video-0", "video-2"] }),
+        }),
+      ),
+    );
   });
 });

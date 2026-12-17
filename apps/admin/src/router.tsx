@@ -9,9 +9,10 @@ import { ErrorBox } from "@/components/error-box";
 import { NotFound } from "@/components/not-found";
 import { Toaster } from "@/components/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { Access } from "./access";
-import { VideosPage, CategoriesPage } from "./pages";
-import { VideoEditorPage } from "./video-editor";
+import { Access } from "@/pages/login";
+import { CategoriesPage } from "@/pages/categories";
+import { VideoEditorPage } from "@/pages/video-editor";
+import { VideosPage } from "@/pages/videos";
 
 function Root() {
   return (

@@ -10,7 +10,7 @@ import {
   RouterProvider,
 } from "@tanstack/react-router";
 import { afterEach, expect, it, vi } from "vitest";
-import { Access } from "./access";
+import { Access } from "./index";
 import { contentService } from "@/services/content-service";
 
 const principal = {

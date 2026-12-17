@@ -1,4 +1,6 @@
 import { Funnel } from "@phosphor-icons/react";
+import type { Category } from "@vv/contracts";
+import { SelectField } from "@/components/select-field";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -10,25 +12,13 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { SelectField } from "@/components/select-field";
-import type { Category } from "@vv/contracts";
-import { roCount } from "@/lib/plural";
-
-export type VideoFilters = { category: string; format: string; status: string };
-
-export const noVideoFilters: VideoFilters = {
-  category: "all",
-  format: "all",
-  status: "all",
-};
-
-export function resultsLabel(count: number) {
-  return roCount(count, "rezultat", "rezultate");
-}
-
-export function countActiveFilters(filters: VideoFilters) {
-  return Object.values(filters).filter((value) => value !== "all").length;
-}
+import {
+  countActiveFilters,
+  noVideoFilters,
+  resultsLabel,
+  videoFilterFields,
+  type VideoFilters,
+} from "../models/video-filters";
 
 export function VideoFiltersSheet({
   categories,
@@ -42,35 +32,6 @@ export function VideoFiltersSheet({
   resultCount: number;
 }) {
   const active = countActiveFilters(filters);
-  const fields = [
-    {
-      key: "category",
-      label: "Categorie",
-      options: [
-        { value: "all", label: "Toate categoriile" },
-        ...categories.map((c) => ({ value: c.id, label: c.name.ro })),
-      ],
-    },
-    {
-      key: "format",
-      label: "Format",
-      options: [
-        { value: "all", label: "Toate formatele" },
-        { value: "portrait", label: "Vertical · 9:16" },
-        { value: "landscape", label: "Orizontal · 16:9" },
-      ],
-    },
-    {
-      key: "status",
-      label: "Stare",
-      options: [
-        { value: "all", label: "Toate stările" },
-        { value: "live", label: "Pe site" },
-        { value: "home", label: "Pe prima pagină" },
-        { value: "draft", label: "Ciornă" },
-      ],
-    },
-  ] as const;
   return (
     <Sheet>
       <SheetTrigger asChild>
@@ -95,7 +56,7 @@ export function VideoFiltersSheet({
           </SheetDescription>
         </SheetHeader>
         <div className="filters-fields">
-          {fields.map(({ key, label, options }) => (
+          {videoFilterFields(categories).map(({ key, label, options }) => (
             <div key={key} className="filters-field">
               <span>{label}</span>
               <SelectField
@@ -104,7 +65,7 @@ export function VideoFiltersSheet({
                 onValueChange={(value) =>
                   onChange({ ...filters, [key]: value })
                 }
-                options={[...options]}
+                options={options}
               />
             </div>
           ))}
