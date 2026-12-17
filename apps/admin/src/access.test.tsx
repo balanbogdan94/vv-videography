@@ -11,8 +11,8 @@ import {
 } from "@tanstack/react-router";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { Access } from "./access";
-import { contentService } from "./service";
-import { StudioProvider } from "./state";
+import { contentService } from "@/services/content-service";
+import { StudioProvider } from "@/providers/studio-provider";
 
 const principal = {
   userId: "vlad",

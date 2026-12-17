@@ -6,9 +6,8 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { contentService } from "./service";
+
 const StudioContext = createContext<{
   notify: (text: string) => void;
   theme: string;
@@ -69,40 +68,4 @@ export function useStudio() {
   const context = useContext(StudioContext);
   if (!context) throw new Error("StudioProvider is missing.");
   return context;
-}
-export function useSnapshot() {
-  return useQuery({
-    queryKey: ["snapshot"],
-    queryFn: ({ signal }) => contentService.getSnapshot(signal),
-    refetchInterval: (query) =>
-      query.state.data?.publication?.status === "building" ? 700 : false,
-  });
-}
-export function useCommand<T>(
-  action: (input: T) => Promise<unknown>,
-  message: string | ((input: T) => string),
-) {
-  const client = useQueryClient(),
-    { notify } = useStudio();
-  return useMutation({
-    mutationFn: action,
-    onSuccess: (_, input) => {
-      void client.invalidateQueries({ queryKey: ["snapshot"] });
-      notify(typeof message === "string" ? message : message(input));
-    },
-  });
-}
-export const errorMessage = (error: unknown): string =>
-  error instanceof Error
-    ? error.message
-    : "Operația nu a putut fi încheiată. Reîncearcă.";
-export function dateLabel(date: string) {
-  const value = new Date(date);
-  return Number.isNaN(value.valueOf())
-    ? "—"
-    : new Intl.DateTimeFormat("ro-RO", {
-        dateStyle: "short",
-        timeStyle: "short",
-        timeZone: "Europe/Bucharest",
-      }).format(value);
 }

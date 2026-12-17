@@ -4,14 +4,10 @@ import { ArrowClockwise, ArrowUpRight, Moon, Sun } from "@phosphor-icons/react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Navigate, useLocation } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import {
-  getPrincipal,
-  onAccessFailure,
-  signInHref,
-  signOutHref,
-} from "./service";
-import { workspacePath } from "./login-path";
-import { useStudio } from "./state";
+import { onAccessFailure } from "@/services/api-client";
+import { getPrincipal, signInHref, signOutHref } from "@/services/auth";
+import { workspacePath } from "@/lib/workspace-path";
+import { useStudio } from "@/providers/studio-provider";
 
 export function Access({ children }: { children: ReactNode }) {
   const client = useQueryClient();

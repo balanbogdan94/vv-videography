@@ -28,16 +28,19 @@ import {
   PencilSimpleLine,
 } from "@phosphor-icons/react";
 import { categorySchema, type Category, type Video } from "@vv/contracts";
-import { contentService } from "./service";
-import { useCommand, useSnapshot } from "./state";
-import { Dialog, Empty, ErrorBox } from "./ui";
+import { contentService } from "@/services/content-service";
+import { useCommand } from "@/hooks/use-command";
+import { useSnapshot } from "@/hooks/use-snapshot";
+import { AppDialog } from "@/components/app-dialog";
+import { Empty } from "@/components/empty";
+import { ErrorBox } from "@/components/error-box";
 import {
   VideoFiltersSheet,
   countActiveFilters,
   noVideoFilters,
   resultsLabel,
 } from "./video-filters";
-import { roCount } from "./plural";
+import { roCount } from "@/lib/plural";
 const stateLabels = {
   home: "Pe prima pagină",
   live: "Pe site",
@@ -307,7 +310,7 @@ export function VideosPage() {
       )}
       {reorder.error && <ErrorBox error={reorder.error} />}{" "}
       {deleting && (
-        <Dialog
+        <AppDialog
           title={`Ștergi „${deleting.title.ro}”?`}
           close={() => setDeleting(null)}
         >
@@ -339,7 +342,7 @@ export function VideosPage() {
               {remove.isPending ? "Se șterge…" : "Șterge video"}
             </Button>
           </div>
-        </Dialog>
+        </AppDialog>
       )}
     </>
   );

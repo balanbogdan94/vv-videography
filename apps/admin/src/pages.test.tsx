@@ -11,7 +11,7 @@ import {
   createRouter,
 } from "@tanstack/react-router";
 import { VideosPage } from "./pages";
-import { StudioProvider } from "./state";
+import { StudioProvider } from "@/providers/studio-provider";
 import type { Snapshot } from "@vv/contracts";
 
 const snapshot: Snapshot = {

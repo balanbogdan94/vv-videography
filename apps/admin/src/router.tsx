@@ -1,0 +1,84 @@
+import {
+  createRootRoute,
+  createRoute,
+  createRouter,
+  redirect,
+} from "@tanstack/react-router";
+import { AppShell } from "@/components/app-shell/app-shell";
+import { ErrorBox } from "@/components/error-box";
+import { NotFound } from "@/components/not-found";
+import { StudioProvider } from "@/providers/studio-provider";
+import { Access } from "./access";
+import { VideosPage, CategoriesPage } from "./pages";
+import { VideoEditorPage } from "./video-editor";
+
+function Root() {
+  return (
+    <StudioProvider>
+      <Access>
+        <AppShell />
+      </Access>
+    </StudioProvider>
+  );
+}
+
+const rootRoute = createRootRoute({
+  component: Root,
+  notFoundComponent: NotFound,
+  errorComponent: ({ error, reset }) => (
+    <ErrorBox error={error} retry={reset} />
+  ),
+});
+const indexRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/",
+  beforeLoad: () => {
+    throw redirect({ to: "/videos" });
+  },
+});
+const loginRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/login",
+  validateSearch: (search): { returnTo?: string } => ({
+    returnTo: typeof search.returnTo === "string" ? search.returnTo : undefined,
+  }),
+  component: () => null,
+});
+const videosRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/videos",
+  component: VideosPage,
+});
+const newVideoRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/videos/new",
+  component: VideoEditorPage,
+});
+const editVideoRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/videos/$videoId",
+  component: VideoEditorPage,
+});
+const categoriesRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/categories",
+  component: CategoriesPage,
+});
+
+export const router = createRouter({
+  routeTree: rootRoute.addChildren([
+    indexRoute,
+    loginRoute,
+    videosRoute,
+    newVideoRoute,
+    editVideoRoute,
+    categoriesRoute,
+  ]),
+  defaultPreload: "intent",
+});
+
+declare module "@tanstack/react-router" {
+  interface Register {
+    router: typeof router;
+  }
+}

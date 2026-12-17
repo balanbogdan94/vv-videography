@@ -19,9 +19,11 @@ import {
   type Category,
   type VideoInput,
 } from "@vv/contracts";
-import { contentService } from "./service";
-import { useCommand, useSnapshot, errorMessage } from "./state";
-import { ErrorBox } from "./ui";
+import { contentService } from "@/services/content-service";
+import { useCommand } from "@/hooks/use-command";
+import { useSnapshot } from "@/hooks/use-snapshot";
+import { errorMessage } from "@/lib/errors";
+import { ErrorBox } from "@/components/error-box";
 const MAX_VIDEO = 500 * 1024 * 1024,
   MAX_IMAGE = 10 * 1024 * 1024;
 export function VideoEditorPage() {

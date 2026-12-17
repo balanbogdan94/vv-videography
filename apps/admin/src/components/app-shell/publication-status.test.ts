@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Publication } from "@vv/contracts";
 import { describePublication } from "./publication-status";
-import { roCount } from "./plural";
+import { roCount } from "@/lib/plural";
 
 const now = Date.parse("2026-12-14T12:00:00Z");
 const published = (startedAt: string): Publication => ({
