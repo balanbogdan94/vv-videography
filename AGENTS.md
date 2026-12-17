@@ -11,7 +11,7 @@
 ## Reguli de proiect (rezumat; detalii în docs/)
 
 - Git: Conventional Commits în engleză, branch `tip/descriere`, PR spre main cu squash merge și CI verde. Detalii: docs/git.md.
-- Cod: fișiere kebab-case, o componentă per fișier (sub ~200 linii), `any` interzis, tipuri partajate în packages/contracts cu zod la graniță, structură pe tip. State: TanStack Query pentru server, `useState` local, zustand doar pentru state client complex partajat. Detalii: docs/code.md.
+- Cod: fișiere kebab-case, o componentă per fișier (sub ~200 linii), `any` interzis, tipuri partajate în packages/contracts cu zod la graniță, colocare pe pagină (`pages/<nume>/` cu `index.tsx`, `components/`, `hooks/`, `models/`; cod partajat în rădăcina `src`). State: TanStack Query pentru server, `useState` local, zustand (`src/stores`) pentru state client global. Detalii: docs/code.md.
 - UI: doar shadcn/ui, doar tokens de culoare, light/dark verificate, mișcare cu prefers-reduced-motion. Detalii: docs/ui.md.
 - Teste și definition of done: docs/testing.md.
 - Arhitectură și API: docs/architecture.md, docs/content-api.md, docs/verification.md.

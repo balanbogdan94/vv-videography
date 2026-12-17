@@ -2,7 +2,7 @@
 
 ## Ce testăm
 
-- Logică și comportament, cu Vitest și React Testing Library (vezi `apps/admin/src/pages.test.tsx`).
+- Logică și comportament, cu Vitest și React Testing Library (vezi `apps/admin/src/pages/videos/index.test.tsx`).
 - Nu testăm markup sau stiluri.
 
 ## Definition of done
