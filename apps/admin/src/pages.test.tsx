@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -11,7 +11,7 @@ import {
   createRouter,
 } from "@tanstack/react-router";
 import { VideosPage } from "./pages";
-import { StudioProvider } from "@/providers/studio-provider";
+import { TooltipProvider } from "@/components/ui/tooltip";
 import type { Snapshot } from "@vv/contracts";
 
 const snapshot: Snapshot = {
@@ -34,19 +34,6 @@ const snapshot: Snapshot = {
   publication: null,
 };
 
-beforeEach(() => {
-  const store = new Map<string, string>();
-  vi.stubGlobal("localStorage", {
-    getItem: (key: string) => store.get(key) ?? null,
-    setItem: (key: string, value: string) => store.set(key, value),
-    removeItem: (key: string) => store.delete(key),
-  });
-  vi.stubGlobal("matchMedia", () => ({
-    matches: false,
-    addEventListener: () => {},
-    removeEventListener: () => {},
-  }));
-});
 afterEach(() => vi.unstubAllGlobals());
 
 async function renderVideos(data = snapshot) {
@@ -67,9 +54,9 @@ async function renderVideos(data = snapshot) {
   });
   render(
     <QueryClientProvider client={new QueryClient()}>
-      <StudioProvider>
+      <TooltipProvider>
         <RouterProvider router={router} />
-      </StudioProvider>
+      </TooltipProvider>
     </QueryClientProvider>,
   );
   await screen.findByRole("heading", { level: 1 });

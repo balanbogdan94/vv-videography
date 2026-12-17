@@ -9,10 +9,9 @@ import {
   Outlet,
   RouterProvider,
 } from "@tanstack/react-router";
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 import { Access } from "./access";
 import { contentService } from "@/services/content-service";
-import { StudioProvider } from "@/providers/studio-provider";
 
 const principal = {
   userId: "vlad",
@@ -21,14 +20,6 @@ const principal = {
   identityProvider: "aad",
 };
 
-beforeEach(() => {
-  vi.stubGlobal("matchMedia", () => ({
-    matches: false,
-    addEventListener: () => {},
-    removeEventListener: () => {},
-  }));
-});
-
 afterEach(() => {
   vi.unstubAllGlobals();
 });
@@ -36,11 +27,9 @@ afterEach(() => {
 function renderAccess(path = "/videos/edit-1?tab=details") {
   const root = createRootRoute({
     component: () => (
-      <StudioProvider>
-        <Access>
-          <Outlet />
-        </Access>
-      </StudioProvider>
+      <Access>
+        <Outlet />
+      </Access>
     ),
   });
   const router = createRouter({

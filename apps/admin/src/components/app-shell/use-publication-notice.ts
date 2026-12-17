@@ -1,10 +1,10 @@
 import { useEffect, useRef } from "react";
 import type { Publication } from "@vv/contracts";
-import { useStudio } from "@/providers/studio-provider";
+import { useNotificationStore } from "@/stores/notification-store";
 
 // Announces the outcome once a publication leaves the "building" state.
 export function usePublicationNotice(publication?: Publication | null) {
-  const { notify } = useStudio();
+  const notify = useNotificationStore((state) => state.notify);
   const status = publication?.status;
   const message = publication?.message;
   const previousStatus = useRef(status);

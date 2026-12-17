@@ -7,11 +7,12 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { useStudio } from "@/providers/studio-provider";
+import { useThemeStore } from "@/stores/theme-store";
 import { signOutHref } from "@/services/auth";
 
 export function UserMenu() {
-  const { theme, toggleTheme } = useStudio();
+  const theme = useThemeStore((state) => state.theme);
+  const toggleTheme = useThemeStore((state) => state.toggleTheme);
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>

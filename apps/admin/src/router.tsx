@@ -7,18 +7,22 @@ import {
 import { AppShell } from "@/components/app-shell/app-shell";
 import { ErrorBox } from "@/components/error-box";
 import { NotFound } from "@/components/not-found";
-import { StudioProvider } from "@/providers/studio-provider";
+import { Toaster } from "@/components/toaster";
+import { TooltipProvider } from "@/components/ui/tooltip";
 import { Access } from "./access";
 import { VideosPage, CategoriesPage } from "./pages";
 import { VideoEditorPage } from "./video-editor";
 
 function Root() {
   return (
-    <StudioProvider>
-      <Access>
-        <AppShell />
-      </Access>
-    </StudioProvider>
+    <>
+      <TooltipProvider>
+        <Access>
+          <AppShell />
+        </Access>
+      </TooltipProvider>
+      <Toaster />
+    </>
   );
 }
 

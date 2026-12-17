@@ -1,12 +1,12 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useStudio } from "@/providers/studio-provider";
+import { useNotificationStore } from "@/stores/notification-store";
 
 export function useCommand<T>(
   action: (input: T) => Promise<unknown>,
   message: string | ((input: T) => string),
 ) {
-  const client = useQueryClient(),
-    { notify } = useStudio();
+  const client = useQueryClient();
+  const notify = useNotificationStore((state) => state.notify);
   return useMutation({
     mutationFn: action,
     onSuccess: (_, input) => {

@@ -7,7 +7,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { onAccessFailure } from "@/services/api-client";
 import { getPrincipal, signInHref, signOutHref } from "@/services/auth";
 import { workspacePath } from "@/lib/workspace-path";
-import { useStudio } from "@/providers/studio-provider";
+import { useThemeStore } from "@/stores/theme-store";
 
 export function Access({ children }: { children: ReactNode }) {
   const client = useQueryClient();
@@ -16,7 +16,8 @@ export function Access({ children }: { children: ReactNode }) {
     queryFn: ({ signal }) => getPrincipal(signal),
     networkMode: "always",
   });
-  const { theme, toggleTheme } = useStudio();
+  const theme = useThemeStore((state) => state.theme);
+  const toggleTheme = useThemeStore((state) => state.toggleTheme);
   const { pathname, href, search } = useLocation();
   const onLogin = pathname === "/login" || pathname === "/login/";
   const returnTo = workspacePath(search.returnTo);
